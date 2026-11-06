@@ -258,7 +258,7 @@
           <button onclick="switchMainTab('redzone')" id="nav-redzone" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
             <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Red Zone
           </button>
-          <!-- LEAVE APPROVAL TAB (SIR FAISAL + PRESIDENT + COUNCIL + BBA FACULTY) -->
+          <!-- LEAVE TAB (VISIBLE TO SIR FAISAL, PRESIDENT, FACULTY & COUNCIL) -->
           <button onclick="switchMainTab('leaves')" id="nav-leaves" class="nav-btn hidden px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
             <i class="fa-solid fa-envelope-open-text text-emerald-600"></i> Leave Requests
             <span id="pendingLeavesBadge" class="hidden px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded-full font-extrabold">0</span>
@@ -303,7 +303,7 @@
           <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
             <div class="text-[11px] font-bold uppercase text-amber-600">Pending Leave Requests</div>
             <div id="statPendingLeaves" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">Awaiting Faculty / Council / HOD</div>
+            <div class="text-[11px] text-slate-500 mt-1">HOD / President / Faculty Approval</div>
           </div>
         </div>
 
@@ -450,15 +450,15 @@
         </div>
       </section>
 
-      <!-- 5. LEAVE REQUESTS MANAGEMENT TAB (SIR FAISAL, PRESIDENT, COUNCIL & FACULTY) -->
+      <!-- 5. LEAVE REQUESTS TAB (DECISIONS RESTRICTED TO SIR FAISAL, PRESIDENT & FACULTY; COUNCIL VIEW-ONLY) -->
       <section id="tab-leaves" class="hidden space-y-4">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-extrabold text-slate-900 text-sm sm:text-base"><i class="fa-solid fa-envelope-open-text text-emerald-700 mr-2"></i>Student Leave Applications & History</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Shows exact submission date & time to verify the 6-Hour Advance Rule. Once decided, a request is locked.</p>
+            <p id="leavesRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Approval & rejection authority is restricted to HOD (Sir Faisal), President, and BBA Faculty. Council members have view-only access.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="toggleManualLeaveBox()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold">
+            <button id="btnManualLeaveEntry" onclick="toggleManualLeaveBox()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-plus mr-1"></i> Enter Student Ref ID / Emergency Leave
             </button>
             <select id="leaveStatusFilter" onchange="renderLeavesManagementTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
@@ -470,7 +470,7 @@
             <button onclick="manualRefreshServer()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-rotate mr-1"></i> Sync Leaves
             </button>
-            <button onclick="clearDecidedLeavesHistory()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold">
+            <button id="btnClearLeaveHistory" onclick="clearDecidedLeavesHistory()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-trash-can mr-1"></i> Clear Approved/Rejected History
             </button>
           </div>
@@ -481,7 +481,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h4 class="font-extrabold text-emerald-950 text-sm"><i class="fa-solid fa-file-medical mr-1.5 text-emerald-700"></i>Log Student Leave by Reference ID / Direct Entry</h4>
-              <p class="text-xs text-emerald-800">Enter a student's Reference ID or emergency leave directly here to register & approve it immediately.</p>
+              <p class="text-xs text-emerald-800">Enter a student's Reference ID or emergency leave directly here to register it on the server.</p>
             </div>
             <button type="button" onclick="toggleManualLeaveBox()" class="text-xs text-slate-500 font-bold hover:underline">Close</button>
           </div>
@@ -533,7 +533,7 @@
                 <th class="p-3.5">Reason & Attachment</th>
                 <th class="p-3.5">Status & Remarks</th>
                 <th class="p-3.5">Reviewed By (Internal)</th>
-                <th class="p-3.5 text-right">Actions & Delete</th>
+                <th class="p-3.5 text-right">Decision / Access</th>
               </tr>
             </thead>
             <tbody id="leavesTableBody" class="divide-y divide-slate-100"></tbody>
@@ -723,8 +723,8 @@
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Role *</label>
                 <select id="userFormRole" onchange="autoSuggestCRCreds()" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
                   <option value="CR" selected>Class Representative (CR)</option>
-                  <option value="Council">Council Member</option>
-                  <option value="Faculty">Faculty (Edit Attendance + Leaves)</option>
+                  <option value="Council">Council Member (View Leaves)</option>
+                  <option value="Faculty">Faculty (Edit Attendance + Approve Leaves)</option>
                   <option value="President">President (Full Control)</option>
                   <option value="Sir Faisal">Sir Faisal (Full Control)</option>
                 </select>
@@ -875,10 +875,10 @@
     </main>
   </div>
 
-  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v13 ================= -->
+  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v14 ================= -->
   <script>
-    // YOUR NEW v13 GOOGLE APPS SCRIPT DEPLOYMENT URL:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwMCCQblsELGsCPMt6SUh4ODTlHPMuQUlxBKdULkOOsDGulluAgtdXkdra864L0nZfazQ/exec";
+    // YOUR NEW v14 GOOGLE APPS SCRIPT DEPLOYMENT URL:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxVdLZ8zsKDKfqZ3mKsn6X-KbQQzzeefRlo6sa0hoPFi6ZGQfo5veSqfTDKjfq1cbUVg/exec";
 
     // NORMALIZE SEMESTER ('6' -> 'VI', 'sem vi' -> 'VI', etc.)
     function normalizeSem(sem) {
@@ -1065,12 +1065,12 @@
       settings: {
         redZoneThreshold: 75,
         academicSession: 'Fall 2026',
-        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v13 Active.'
+        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v14 Active.'
       }
     };
 
-    // CHECK IF CURRENT USER HAS ATTENDANCE EDIT / OVERRIDE AUTHORITY (SIR FAISAL, PRESIDENT, FACULTY)
-    function hasAttendanceOverrideAuthority(role) {
+    // CHECK IF CURRENT USER HAS ATTENDANCE OVERRIDE & LEAVE DECISION AUTHORITY (SIR FAISAL, PRESIDENT, FACULTY)
+    function hasExecutiveOrFacultyAuthority(role) {
       return (role === 'Sir Faisal' || role === 'President' || role === 'Faculty');
     }
 
@@ -1184,7 +1184,7 @@
       document.getElementById('manLvStart').value = today;
       document.getElementById('manLvEnd').value = today;
 
-      const saved = localStorage.getItem('APDC_PORTAL_V13') || localStorage.getItem('APDC_PORTAL_V12');
+      const saved = localStorage.getItem('APDC_PORTAL_V14') || localStorage.getItem('APDC_PORTAL_V13');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -1223,6 +1223,7 @@
       return ok;
     }
 
+    // MULTI-ACCOUNT SAFE FETCH (credentials: 'omit' prevents Chrome multi-login CORS block)
     async function fetchCloudData() {
       if (!navigator.onLine) {
         setServerConnectionUI('OFFLINE');
@@ -1230,7 +1231,12 @@
       }
       setServerConnectionUI('SYNCING');
       try {
-        const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), {
+          method: 'GET',
+          cache: 'no-store',
+          credentials: 'omit',
+          redirect: 'follow'
+        });
         const data = await res.json();
         if (data && data.success) {
           if (Array.isArray(data.users) && data.users.length > 0) {
@@ -1376,7 +1382,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem('APDC_PORTAL_V13', JSON.stringify({
+      localStorage.setItem('APDC_PORTAL_V14', JSON.stringify({
         users: STATE.users,
         students: STATE.students,
         attendance: STATE.attendance,
@@ -1393,6 +1399,8 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
+          credentials: 'omit',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
@@ -1661,15 +1669,19 @@
       document.getElementById('currentUserDisplay').textContent = `${found.FullName} • Role: ${found.Role}`;
 
       const isSuperAdmin = (found.Role === 'Sir Faisal' || found.Role === 'President');
-      // BBA Faculty now ALSO has access to Leave Requests alongside Sir Faisal, President & Council
-      const canApproveLeaves = (found.Role === 'Sir Faisal' || found.Role === 'President' || found.Role === 'Council' || found.Role === 'Faculty');
+      const canViewLeavesTab = (found.Role === 'Sir Faisal' || found.Role === 'President' || found.Role === 'Faculty' || found.Role === 'Council');
+      const canDecideLeaves = hasExecutiveOrFacultyAuthority(found.Role);
       const isCR = (found.Role === 'CR');
 
       document.getElementById('nav-dashboard').classList.toggle('hidden', isCR);
       document.getElementById('nav-redzone').classList.toggle('hidden', isCR);
       document.getElementById('nav-files').classList.toggle('hidden', isCR);
-      document.getElementById('nav-leaves').classList.toggle('hidden', !canApproveLeaves);
+      document.getElementById('nav-leaves').classList.toggle('hidden', !canViewLeavesTab);
       document.getElementById('nav-control').classList.toggle('hidden', !isSuperAdmin);
+
+      // Hide Clear History & Manual Entry buttons if Council (View-Only)
+      document.getElementById('btnClearLeaveHistory').classList.toggle('hidden', !canDecideLeaves);
+      document.getElementById('btnManualLeaveEntry').classList.toggle('hidden', !canDecideLeaves);
 
       const todayStr = getTodayDateString();
       const markSemSelect = document.getElementById('markSemSelect');
@@ -1690,7 +1702,6 @@
         markDateInput.disabled = true;
         switchMainTab('mark');
       } else {
-        // Faculty, Council, President, and Sir Faisal can select ANY semester & date
         markSemSelect.disabled = false;
         regSemSelect.disabled = false;
         markDateInput.disabled = false;
@@ -1826,7 +1837,7 @@
     function renderMarkAttendanceList() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const isCR = (role === 'CR');
-      const canOverride = hasAttendanceOverrideAuthority(role);
+      const canOverride = hasExecutiveOrFacultyAuthority(role);
 
       const markDateInput = document.getElementById('markDateInput');
       if (isCR) {
@@ -1842,7 +1853,6 @@
       const alreadyMarked = isSemesterDateMarked(sem, date);
       const lockedByWho = getSemesterLockedByInfo(sem, date);
 
-      // Lock for CR & Council if already marked, but allow Sir Faisal, President & Faculty to edit freely
       const lockedForCurrentUser = (!canOverride) && alreadyMarked;
 
       const banner = document.getElementById('crLockedBanner');
@@ -1908,7 +1918,7 @@
 
     function setRowStatus(studentId, code) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
-      const canOverride = hasAttendanceOverrideAuthority(role);
+      const canOverride = hasExecutiveOrFacultyAuthority(role);
       const sem = normalizeSem(document.getElementById('markSemSelect').value);
       const date = document.getElementById('markDateInput').value;
       if (!canOverride && isSemesterDateMarked(sem, date)) return;
@@ -1924,7 +1934,7 @@
 
     function markAllStatus(code) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
-      const canOverride = hasAttendanceOverrideAuthority(role);
+      const canOverride = hasExecutiveOrFacultyAuthority(role);
       const sem = normalizeSem(document.getElementById('markSemSelect').value);
       const date = document.getElementById('markDateInput').value;
       if (!canOverride && isSemesterDateMarked(sem, date)) return;
@@ -1941,7 +1951,7 @@
     async function saveDailyAttendance() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const isCR = (role === 'CR');
-      const canOverride = hasAttendanceOverrideAuthority(role);
+      const canOverride = hasExecutiveOrFacultyAuthority(role);
       const sem = normalizeSem(document.getElementById('markSemSelect').value);
       const date = isCR ? getTodayDateString() : document.getElementById('markDateInput').value;
 
@@ -2083,8 +2093,11 @@
       `).join('');
     }
 
-    // 5. RENDER LEAVE REQUESTS & PERMANENT HISTORY TAB (ACCESSIBLE TO FACULTY, COUNCIL, PRESIDENT & SIR FAISAL)
+    // 5. RENDER LEAVE REQUESTS (ONLY SIR FAISAL, PRESIDENT & FACULTY CAN APPROVE/DECLINE; COUNCIL IS VIEW-ONLY)
     function renderLeavesManagementTable() {
+      const role = STATE.currentUser ? STATE.currentUser.Role : '';
+      const canDecideLeaves = hasExecutiveOrFacultyAuthority(role);
+
       const filter = document.getElementById('leaveStatusFilter').value;
       const list = STATE.leaves.filter(lv => filter === 'ALL' || lv.Status === filter);
       const tbody = document.getElementById('leavesTableBody');
@@ -2100,6 +2113,34 @@
         if (lv.Status === 'Rejected') badge = 'bg-red-100 text-red-800 border border-red-300';
 
         const isPending = (lv.Status === 'Pending');
+
+        let actionCellHtml = '';
+        if (canDecideLeaves) {
+          actionCellHtml = `
+            ${isPending ? `
+              <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Approved')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm">
+                <i class="fa-solid fa-check mr-1"></i> Approve
+              </button>
+              <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Rejected')" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-sm">
+                <i class="fa-solid fa-xmark mr-1"></i> Decline
+              </button>
+            ` : `
+              <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
+                <i class="fa-solid fa-lock mr-1"></i> Decision Locked
+              </span>
+            `}
+            <button onclick="deleteSingleLeaveRecord('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold" title="Delete Record Permanently">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          `;
+        } else {
+          // Council Member View-Only Badge
+          actionCellHtml = `
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
+              <i class="fa-solid fa-eye mr-1"></i> View Only (HOD / Pres / Faculty Decide)
+            </span>
+          `;
+        }
 
         return `
           <tr class="hover:bg-slate-50">
@@ -2129,21 +2170,7 @@
               ${lv.ActionBy ? `<span class="px-2 py-1 bg-slate-100 rounded-lg border text-slate-800">${lv.ActionBy}</span>` : '<span class="text-slate-400 italic">Pending Review</span>'}
             </td>
             <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
-              ${isPending ? `
-                <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Approved')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm">
-                  <i class="fa-solid fa-check mr-1"></i> Approve
-                </button>
-                <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Rejected')" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-sm">
-                  <i class="fa-solid fa-xmark mr-1"></i> Decline
-                </button>
-              ` : `
-                <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
-                  <i class="fa-solid fa-lock mr-1"></i> Decision Locked
-                </span>
-              `}
-              <button onclick="deleteSingleLeaveRecord('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold" title="Delete Record Permanently">
-                <i class="fa-solid fa-trash"></i>
-              </button>
+              ${actionCellHtml}
             </td>
           </tr>
         `;
@@ -2151,6 +2178,12 @@
     }
 
     async function decideLeaveRequest(leaveId, newStatus) {
+      const role = STATE.currentUser ? STATE.currentUser.Role : '';
+      if (!hasExecutiveOrFacultyAuthority(role)) {
+        alert("Access Denied: Only HOD (Sir Faisal), President, and BBA Faculty can approve or decline leaves.");
+        return;
+      }
+
       const lv = STATE.leaves.find(x => String(x.LeaveID) === String(leaveId));
       if (!lv) return;
 
@@ -2175,7 +2208,7 @@
         }
       }
 
-      const reviewerName = STATE.currentUser ? `${STATE.currentUser.FullName} (${getTodayDateTimeString()})` : 'Council / Faculty';
+      const reviewerName = STATE.currentUser ? `${STATE.currentUser.FullName} (${getTodayDateTimeString()})` : 'Admin';
       lv.Status = newStatus;
       lv.Remarks = remarks;
       lv.ActionBy = reviewerName;
@@ -2204,6 +2237,7 @@
         status: newStatus,
         remarks: remarks,
         actionBy: reviewerName,
+        userRole: role,
         datesList: datesList,
         studentId: stu ? stu.StudentID : lv.StudentID,
         semester: normalizeSem(lv.Semester),
@@ -2214,15 +2248,25 @@
     }
 
     async function deleteSingleLeaveRecord(leaveId) {
+      const role = STATE.currentUser ? STATE.currentUser.Role : '';
+      if (!hasExecutiveOrFacultyAuthority(role)) {
+        alert("Access Denied: Only HOD (Sir Faisal), President, and BBA Faculty can delete leave records.");
+        return;
+      }
       if (!confirm(`Delete leave record ${leaveId} permanently from server?`)) return;
       STATE.leaves = STATE.leaves.filter(x => String(x.LeaveID) !== String(leaveId));
       saveLocalState();
       refreshAllViews();
-      await callBackend({ action: 'DELETE_LEAVE', leaveIds: [leaveId] });
+      await callBackend({ action: 'DELETE_LEAVE', leaveIds: [leaveId], userRole: role });
       await syncLeavesBackupMirror();
     }
 
     async function clearDecidedLeavesHistory() {
+      const role = STATE.currentUser ? STATE.currentUser.Role : '';
+      if (!hasExecutiveOrFacultyAuthority(role)) {
+        alert("Access Denied: Only HOD (Sir Faisal), President, and BBA Faculty can clear leave history.");
+        return;
+      }
       const decided = STATE.leaves.filter(x => x.Status === 'Approved' || x.Status === 'Rejected');
       if (decided.length === 0) {
         alert("There are no Approved or Rejected history records to clear.");
@@ -2233,7 +2277,7 @@
       STATE.leaves = STATE.leaves.filter(x => x.Status === 'Pending');
       saveLocalState();
       refreshAllViews();
-      await callBackend({ action: 'DELETE_LEAVE', leaveIds: idsToDelete });
+      await callBackend({ action: 'DELETE_LEAVE', leaveIds: idsToDelete, userRole: role });
       await syncLeavesBackupMirror();
       alert("Approved and Rejected leave history cleared!");
     }
