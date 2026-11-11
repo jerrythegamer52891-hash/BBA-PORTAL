@@ -258,7 +258,7 @@
           <button onclick="switchMainTab('redzone')" id="nav-redzone" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
             <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Red Zone
           </button>
-          <!-- LEAVE TAB (VISIBLE TO SIR FAISAL, PRESIDENT, FACULTY & COUNCIL) -->
+          <!-- LEAVE TAB (VISIBLE TO SIR FAISAL, PRESIDENT, SIR SAMIULLAH & COUNCIL) -->
           <button onclick="switchMainTab('leaves')" id="nav-leaves" class="nav-btn hidden px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
             <i class="fa-solid fa-envelope-open-text text-emerald-600"></i> Leave Requests
             <span id="pendingLeavesBadge" class="hidden px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded-full font-extrabold">0</span>
@@ -303,7 +303,7 @@
           <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
             <div class="text-[11px] font-bold uppercase text-amber-600">Pending Leave Requests</div>
             <div id="statPendingLeaves" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">HOD / President / Faculty Approval</div>
+            <div class="text-[11px] text-slate-500 mt-1">HOD / President / Sir Samiullah</div>
           </div>
         </div>
 
@@ -450,12 +450,12 @@
         </div>
       </section>
 
-      <!-- 5. LEAVE REQUESTS TAB (DECISIONS RESTRICTED TO SIR FAISAL, PRESIDENT & FACULTY; COUNCIL VIEW-ONLY) -->
+      <!-- 5. LEAVE REQUESTS TAB (DECISIONS & REVOKE RESTRICTED TO SIR FAISAL, PRESIDENT & SIR SAMIULLAH; COUNCIL VIEW-ONLY) -->
       <section id="tab-leaves" class="hidden space-y-4">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-extrabold text-slate-900 text-sm sm:text-base"><i class="fa-solid fa-envelope-open-text text-emerald-700 mr-2"></i>Student Leave Applications & History</h3>
-            <p id="leavesRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Approval & rejection authority is restricted to HOD (Sir Faisal), President, and BBA Faculty. Council members have view-only access.</p>
+            <p id="leavesRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Approval, rejection & revoke authority is restricted to HOD (Sir Faisal), President, and Sir Samiullah. Council members have view-only access.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnManualLeaveEntry" onclick="toggleManualLeaveBox()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold">
@@ -464,16 +464,30 @@
             <select id="leaveStatusFilter" onchange="renderLeavesManagementTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
               <option value="ALL">All Records (Pending + History)</option>
               <option value="Pending">Pending Only</option>
-              <option value="Approved">Approved History</option>
+              <option value="Approved">Approved Leaves</option>
               <option value="Rejected">Rejected History</option>
+              <option value="Revoked">Revoked History</option>
             </select>
             <button onclick="manualRefreshServer()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-rotate mr-1"></i> Sync Leaves
             </button>
             <button id="btnClearLeaveHistory" onclick="clearDecidedLeavesHistory()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold">
-              <i class="fa-solid fa-trash-can mr-1"></i> Clear Approved/Rejected History
+              <i class="fa-solid fa-trash-can mr-1"></i> Clear Decided History
             </button>
           </div>
+        </div>
+
+        <!-- DEDICATED APPROVED LEAVES LIST WITH REVOKE BUTTON -->
+        <div id="approvedLeavesQuickPanel" class="bg-emerald-50/70 border border-emerald-300 p-4 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-emerald-700 text-sm"></i>
+              <h4 class="font-extrabold text-emerald-950 text-xs sm:text-sm">Active Approved Student Leaves</h4>
+              <span id="approvedLeavesCountPill" class="px-2 py-0.5 bg-emerald-700 text-white rounded-full text-[10px] font-extrabold">0</span>
+            </div>
+            <span class="text-[11px] text-emerald-800 font-medium">Revoking an approved leave automatically removes 'L' from the student's attendance register</span>
+          </div>
+          <div id="approvedLeavesCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
         <!-- QUICK MANUAL / EMERGENCY LEAVE ENTRY BOX -->
@@ -529,7 +543,7 @@
               <tr>
                 <th class="p-3.5">Tracking ID & Applied Time</th>
                 <th class="p-3.5">Student & Sem</th>
-                <th class="p-3.5">Leave Dates</th>
+                <th class="p-3.5">Leave Dates & Duration</th>
                 <th class="p-3.5">Reason & Attachment</th>
                 <th class="p-3.5">Status & Remarks</th>
                 <th class="p-3.5">Reviewed By (Internal)</th>
@@ -702,7 +716,7 @@
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 class="font-bold text-slate-900">Appoint New CR / Manage Council & Faculty Logins</h4>
+                <h4 class="font-bold text-slate-900">Appoint New CR / Manage Council & Sir Samiullah Logins</h4>
                 <p class="text-xs text-slate-500">Easily create a new login when a new semester or CR is appointed, change any password, or delete old CR accounts below.</p>
               </div>
               <div class="flex items-center gap-2">
@@ -717,14 +731,14 @@
               <input type="hidden" id="userFormId" />
               <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Holder Name / Title *</label>
-                <input id="userFormFullName" required placeholder="e.g. Ali (CR Sem I)" class="w-full px-3 py-2 border rounded-xl text-xs" />
+                <input id="userFormFullName" required placeholder="e.g. Sir Samiullah" class="w-full px-3 py-2 border rounded-xl text-xs" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-slate-500 mb-1">Role *</label>
                 <select id="userFormRole" onchange="autoSuggestCRCreds()" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
                   <option value="CR" selected>Class Representative (CR)</option>
                   <option value="Council">Council Member (View Leaves)</option>
-                  <option value="Faculty">Faculty (Edit Attendance + Approve Leaves)</option>
+                  <option value="Faculty">Sir Samiullah / BBA Faculty (Edit Attendance + Approve Leaves)</option>
                   <option value="President">President (Full Control)</option>
                   <option value="Sir Faisal">Sir Faisal (Full Control)</option>
                 </select>
@@ -875,16 +889,36 @@
     </main>
   </div>
 
-  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v14 ================= -->
+  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v15 ================= -->
   <script>
-    // YOUR NEW v14 GOOGLE APPS SCRIPT DEPLOYMENT URL:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxVdLZ8zsKDKfqZ3mKsn6X-KbQQzzeefRlo6sa0hoPFi6ZGQfo5veSqfTDKjfq1cbUVg/exec";
+    // YOUR UPDATED v15 GOOGLE APPS SCRIPT DEPLOYMENT URL:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxJ_JjiHXEae7mc7quRUJF7xDJKe1j1rDSbM4lGk1hNPCTK30R0S6jPTbPNIjdW_Xvgg/exec";
 
     // NORMALIZE SEMESTER ('6' -> 'VI', 'sem vi' -> 'VI', etc.)
     function normalizeSem(sem) {
       const s = String(sem || '').trim().toUpperCase().replace(/^SEMESTER\s+/i, '').replace(/^SEM\s+/i, '');
       const map = { '1': 'I', '2': 'II', '3': 'III', '4': 'IV', '5': 'V', '6': 'VI', '7': 'VII', '8': 'VIII' };
       return map[s] || s;
+    }
+
+    // STRICT DATE NORMALIZER (Prevents DD/MM/YYYY vs MM/DD/YYYY 10-Day Leave Bug)
+    function normalizeDateStr(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim();
+      const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (ymd) {
+        return `${ymd[1]}-${String(ymd[2]).padStart(2, '0')}-${String(ymd[3]).padStart(2, '0')}`;
+      }
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (dmy) {
+        const p1 = parseInt(dmy[1], 10);
+        const p2 = parseInt(dmy[2], 10);
+        const yr = dmy[3];
+        const day = p2 > 12 ? p2 : p1;
+        const mon = p2 > 12 ? p1 : p2;
+        return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+      return s.substring(0, 10);
     }
 
     function getTodayDateString() {
@@ -907,17 +941,27 @@
       return `${datePart} ${strHours}:${minutes} ${ampm}`;
     }
 
+    // SAFE UTC DATE RANGE GENERATOR (Prevents timezone shifts and runaway 10-day leave bugs)
     function getDatesBetween(startStr, endStr) {
+      const sClean = normalizeDateStr(startStr);
+      const eClean = normalizeDateStr(endStr || startStr);
+      const sMatch = sClean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const eMatch = eClean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!sMatch || !eMatch) return sClean ? [sClean] : [];
+
+      const sUtc = Date.UTC(parseInt(sMatch[1], 10), parseInt(sMatch[2], 10) - 1, parseInt(sMatch[3], 10));
+      const eUtc = Date.UTC(parseInt(eMatch[1], 10), parseInt(eMatch[2], 10) - 1, parseInt(eMatch[3], 10));
+      const diffDays = Math.round((eUtc - sUtc) / 86400000);
+
+      if (diffDays < 0 || diffDays > 14) return [sClean];
+
       const arr = [];
-      const curr = new Date(startStr + 'T00:00:00');
-      const last = new Date(endStr + 'T00:00:00');
-      if (isNaN(curr.getTime()) || isNaN(last.getTime()) || curr > last) return [startStr];
-      while (curr <= last) {
-        const y = curr.getFullYear();
-        const m = String(curr.getMonth() + 1).padStart(2, '0');
-        const d = String(curr.getDate()).padStart(2, '0');
+      for (let i = 0; i <= diffDays; i++) {
+        const cur = new Date(sUtc + i * 86400000);
+        const y = cur.getUTCFullYear();
+        const m = String(cur.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(cur.getUTCDate()).padStart(2, '0');
         arr.push(`${y}-${m}-${d}`);
-        curr.setDate(curr.getDate() + 1);
       }
       return arr;
     }
@@ -955,7 +999,7 @@
       });
     }
 
-    // OFFICIAL ACCOUNTS
+    // OFFICIAL ACCOUNTS (BBA Faculty Updated to Sir Samiullah)
     const DEFAULT_USERS = [
       { UserID: 'USR-001', Username: 'faisal.hod', Password: 'faisal786', FullName: 'Sir Faisal (HOD / Coordinator)', Role: 'Sir Faisal', AssignedSemester: 'ALL' },
       { UserID: 'USR-002', Username: 'jarar.pres', Password: 'jarar99', FullName: 'M. Jarar Ali Khadim (President)', Role: 'President', AssignedSemester: 'ALL' },
@@ -963,7 +1007,7 @@
       { UserID: 'USR-004', Username: 'tauqeer.adv', Password: 'tauqeer404', FullName: 'Touqeer Ahmed Khan (Council Advisor)', Role: 'Council', AssignedSemester: 'ALL' },
       { UserID: 'USR-005', Username: 'rubab.sec', Password: 'rubab303', FullName: 'Rubab Haider (Secretary)', Role: 'Council', AssignedSemester: 'ALL' },
       { UserID: 'USR-006', Username: 'zainab.jsec', Password: 'zainab202', FullName: 'Zainab Fatima (Joint Secretary)', Role: 'Council', AssignedSemester: 'ALL' },
-      { UserID: 'USR-007', Username: 'bba.faculty', Password: 'faculty2026', FullName: 'BBA Faculty Member', Role: 'Faculty', AssignedSemester: 'ALL' },
+      { UserID: 'USR-007', Username: 'bba.faculty', Password: 'faculty2026', FullName: 'Sir Samiullah', Role: 'Faculty', AssignedSemester: 'ALL' },
       { UserID: 'USR-008', Username: 'cr.sem2', Password: 'bba2cr88', FullName: 'CR Semester II', Role: 'CR', AssignedSemester: 'II' },
       { UserID: 'USR-009', Username: 'cr.sem4', Password: 'bba4cr44', FullName: 'CR Semester IV', Role: 'CR', AssignedSemester: 'IV' },
       { UserID: 'USR-010', Username: 'cr.sem6', Password: 'bba6cr66', FullName: 'CR Semester VI', Role: 'CR', AssignedSemester: 'VI' },
@@ -1065,13 +1109,25 @@
       settings: {
         redZoneThreshold: 75,
         academicSession: 'Fall 2026',
-        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v14 Active.'
+        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v15 Active.'
       }
     };
 
-    // CHECK IF CURRENT USER HAS ATTENDANCE OVERRIDE & LEAVE DECISION AUTHORITY (SIR FAISAL, PRESIDENT, FACULTY)
+    // Upgrade any cached "BBA Faculty Member" name to "Sir Samiullah"
+    function sanitizeFacultyDisplayNames(usersArr) {
+      (usersArr || []).forEach(u => {
+        if (u && (u.Role === 'Faculty' || String(u.Username || '').toLowerCase() === 'bba.faculty')) {
+          if (!u.FullName || u.FullName === 'BBA Faculty Member' || u.FullName === 'BBA Faculty' || u.FullName === 'Faculty') {
+            u.FullName = 'Sir Samiullah';
+          }
+        }
+      });
+      return usersArr;
+    }
+
+    // CHECK IF CURRENT USER HAS ATTENDANCE OVERRIDE & LEAVE DECISION AUTHORITY (SIR FAISAL, PRESIDENT, SIR SAMIULLAH)
     function hasExecutiveOrFacultyAuthority(role) {
-      return (role === 'Sir Faisal' || role === 'President' || role === 'Faculty');
+      return (role === 'Sir Faisal' || role === 'President' || role === 'Faculty' || role === 'Sir Samiullah');
     }
 
     function setServerConnectionUI(state) {
@@ -1163,8 +1219,8 @@
         StudentID: lv.StudentID,
         StudentName: lv.StudentName,
         Semester: normalizeSem(lv.Semester),
-        StartDate: lv.StartDate,
-        EndDate: lv.EndDate,
+        StartDate: normalizeDateStr(lv.StartDate),
+        EndDate: normalizeDateStr(lv.EndDate),
         Reason: lv.Reason,
         AttachmentUrl: (lv.AttachmentUrl && lv.AttachmentUrl.startsWith('http')) ? lv.AttachmentUrl : '',
         Status: lv.Status,
@@ -1184,15 +1240,15 @@
       document.getElementById('manLvStart').value = today;
       document.getElementById('manLvEnd').value = today;
 
-      const saved = localStorage.getItem('APDC_PORTAL_V14') || localStorage.getItem('APDC_PORTAL_V13');
+      const saved = localStorage.getItem('APDC_PORTAL_V15') || localStorage.getItem('APDC_PORTAL_V14') || localStorage.getItem('APDC_PORTAL_V13');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (parsed.users && parsed.users.length > 0) STATE.users = parsed.users;
+          if (parsed.users && parsed.users.length > 0) STATE.users = sanitizeFacultyDisplayNames(parsed.users);
           STATE.students = deduplicateStudentArray(parsed.students || []);
           STATE.attendance = parsed.attendance || {};
           STATE.dates = parsed.dates || [...SEED_DATA.dates];
-          STATE.leaves = parsed.leaves || [];
+          STATE.leaves = (parsed.leaves || []).map(normalizeLeaveRecord);
           STATE.files = parsed.files || [];
           STATE.settings = parsed.settings || STATE.settings;
         } catch (e) {
@@ -1223,7 +1279,7 @@
       return ok;
     }
 
-    // MULTI-ACCOUNT SAFE FETCH (credentials: 'omit' prevents Chrome multi-login CORS block)
+    // MULTI-ACCOUNT SAFE FETCH
     async function fetchCloudData() {
       if (!navigator.onLine) {
         setServerConnectionUI('OFFLINE');
@@ -1240,7 +1296,7 @@
         const data = await res.json();
         if (data && data.success) {
           if (Array.isArray(data.users) && data.users.length > 0) {
-            const validCloudUsers = data.users.filter(u => u.Username && u.Password);
+            const validCloudUsers = sanitizeFacultyDisplayNames(data.users.filter(u => u.Username && u.Password));
             DEFAULT_USERS.forEach(defU => {
               if (!validCloudUsers.some(cu => String(cu.Username).toLowerCase() === defU.Username.toLowerCase())) {
                 validCloudUsers.push(defU);
@@ -1257,7 +1313,7 @@
             const attMap = {};
             const dateSet = new Set(SEED_DATA.dates);
             data.attendance.forEach(row => {
-              const d = String(row.Date || '').substring(0, 10);
+              const d = normalizeDateStr(row.Date);
               const sid = String(row.StudentID || '').trim();
               if (!sid || !d) return;
               if (!attMap[sid]) attMap[sid] = {};
@@ -1298,20 +1354,22 @@
     function normalizeLeaveRecord(lv) {
       let status = lv.Status;
       let attUrl = lv.AttachmentUrl || '';
-      if (!status && (attUrl === 'Pending' || attUrl === 'Approved' || attUrl === 'Rejected')) {
+      if (!status && (attUrl === 'Pending' || attUrl === 'Approved' || attUrl === 'Rejected' || attUrl === 'Revoked')) {
         status = attUrl;
         attUrl = '';
       }
-      if (!status || !['Pending', 'Approved', 'Rejected'].includes(status)) {
+      if (!status || !['Pending', 'Approved', 'Rejected', 'Revoked'].includes(status)) {
         status = 'Pending';
       }
+      const cleanStart = normalizeDateStr(lv.StartDate);
+      const cleanEnd = normalizeDateStr(lv.EndDate || lv.StartDate);
       return {
         LeaveID: String(lv.LeaveID || '').trim(),
         StudentID: String(lv.StudentID || '').trim(),
         StudentName: String(lv.StudentName || '').trim(),
         Semester: normalizeSem(lv.Semester),
-        StartDate: String(lv.StartDate || '').substring(0, 10),
-        EndDate: String(lv.EndDate || '').substring(0, 10),
+        StartDate: cleanStart,
+        EndDate: cleanEnd,
         Reason: String(lv.Reason || '').trim(),
         AttachmentUrl: attUrl,
         Status: status,
@@ -1330,7 +1388,7 @@
             (String(s.Name).toLowerCase() === String(lv.StudentName).toLowerCase() && normalizeSem(s.Semester) === normalizeSem(lv.Semester))
           );
           if (stu) {
-            const dList = getDatesBetween(String(lv.StartDate).substring(0, 10), String(lv.EndDate).substring(0, 10));
+            const dList = getDatesBetween(lv.StartDate, lv.EndDate);
             if (!STATE.attendance[stu.StudentID]) STATE.attendance[stu.StudentID] = {};
             dList.forEach(d => {
               STATE.attendance[stu.StudentID][d] = 'L';
@@ -1343,14 +1401,14 @@
     }
 
     function hasApprovedLeaveOnDate(student, dateStr) {
+      const cleanTarget = normalizeDateStr(dateStr);
       return STATE.leaves.some(lv => {
         if (lv.Status !== 'Approved') return false;
         const matchStu = (lv.StudentID && String(lv.StudentID) === String(student.StudentID)) ||
                          (String(lv.StudentName).toLowerCase() === String(student.Name).toLowerCase() && normalizeSem(lv.Semester) === normalizeSem(student.Semester));
         if (!matchStu) return false;
-        const start = String(lv.StartDate).substring(0, 10);
-        const end = String(lv.EndDate).substring(0, 10);
-        return dateStr >= start && dateStr <= end;
+        const dList = getDatesBetween(lv.StartDate, lv.EndDate);
+        return dList.includes(cleanTarget);
       });
     }
 
@@ -1382,7 +1440,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem('APDC_PORTAL_V14', JSON.stringify({
+      localStorage.setItem('APDC_PORTAL_V15', JSON.stringify({
         users: STATE.users,
         students: STATE.students,
         attendance: STATE.attendance,
@@ -1444,8 +1502,8 @@
       const sem = normalizeSem(document.getElementById('lvApplySem').value);
       const rawStu = document.getElementById('lvApplyNameSelect').value;
       const [stuId, stuName] = rawStu.split('|');
-      const startDate = document.getElementById('lvApplyStart').value;
-      const endDate = document.getElementById('lvApplyEnd').value;
+      const startDate = normalizeDateStr(document.getElementById('lvApplyStart').value);
+      const endDate = normalizeDateStr(document.getElementById('lvApplyEnd').value);
       const reason = document.getElementById('lvApplyReason').value.trim();
       const fileInput = document.getElementById('lvApplyFile');
 
@@ -1553,7 +1611,12 @@
         } else if (lv.Status === 'Rejected') {
           badgeClass = 'bg-red-100 text-red-800 border-red-300';
           statusLabel = 'Status: Rejected';
+        } else if (lv.Status === 'Revoked') {
+          badgeClass = 'bg-slate-200 text-slate-700 border-slate-400';
+          statusLabel = 'Status: Revoked';
         }
+
+        const dayCount = getDatesBetween(lv.StartDate, lv.EndDate).length;
 
         return `
           <div class="p-4 rounded-xl border bg-slate-50 space-y-2 text-xs">
@@ -1562,10 +1625,11 @@
               <span class="px-2.5 py-1 rounded-full font-extrabold border ${badgeClass}">${statusLabel}</span>
             </div>
             <div class="font-bold text-slate-900">${lv.StudentName} • Semester ${lv.Semester}</div>
-            <div class="text-slate-600">Leave Dates: <strong>${lv.StartDate}</strong> to <strong>${lv.EndDate}</strong></div>
+            <div class="text-slate-600">Leave Dates: <strong>${lv.StartDate}</strong> to <strong>${lv.EndDate}</strong> (${dayCount} ${dayCount === 1 ? 'Day' : 'Days'})</div>
             <div class="text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>Applied At: <strong>${lv.SubmittedAt || 'N/A'}</strong></div>
             ${lv.Status === 'Approved' ? `<div class="p-2 bg-emerald-50 text-emerald-800 rounded-lg font-medium border border-emerald-200"><i class="fa-solid fa-check-circle mr-1"></i>Your leave is approved and your attendance is automatically marked as Leave (L) for these dates.</div>` : ''}
             ${lv.Status === 'Rejected' ? `<div class="p-2.5 bg-red-50 text-red-900 rounded-lg border border-red-200"><strong>Remarks:</strong> ${lv.Remarks || 'Application declined by department.'}</div>` : ''}
+            ${lv.Status === 'Revoked' ? `<div class="p-2.5 bg-slate-100 text-slate-700 rounded-lg border border-slate-300"><strong>Note:</strong> This approved leave was revoked (${lv.Remarks || 'Cancelled'}).</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1596,10 +1660,17 @@
       const leaveId = customId || ('APDC-LV-' + Math.floor(1000 + Math.random() * 9000));
       const sem = normalizeSem(document.getElementById('manLvSem').value);
       const [stuId, stuName] = document.getElementById('manLvStu').value.split('|');
-      const startDate = document.getElementById('manLvStart').value;
-      const endDate = document.getElementById('manLvEnd').value;
+      const startDate = normalizeDateStr(document.getElementById('manLvStart').value);
+      const endDate = normalizeDateStr(document.getElementById('manLvEnd').value);
       const reason = document.getElementById('manLvReason').value.trim();
       const nowDateTimeStr = getTodayDateTimeString();
+
+      if (endDate < startDate) {
+        alert("End Date cannot be earlier than Start Date.");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server';
+        return;
+      }
 
       const leaveObj = {
         LeaveID: leaveId,
@@ -1637,7 +1708,7 @@
 
     function getSemesterLockedByInfo(semester, dateStr) {
       const cleanSem = normalizeSem(semester);
-      return (STATE.settings && STATE.settings[`lockedBy_${cleanSem}_${dateStr}`]) || 'CR / Faculty';
+      return (STATE.settings && STATE.settings[`lockedBy_${cleanSem}_${dateStr}`]) || 'CR / Sir Samiullah';
     }
 
     // AUTHENTICATION & ROLE-BASED ACCESS CONTROL
@@ -1662,11 +1733,15 @@
         return;
       }
 
+      if (found.Role === 'Faculty' && (!found.FullName || found.FullName.includes('BBA Faculty'))) {
+        found.FullName = 'Sir Samiullah';
+      }
+
       STATE.currentUser = found;
       document.getElementById('loginError').classList.add('hidden');
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('currentUserDisplay').textContent = `${found.FullName} • Role: ${found.Role}`;
+      document.getElementById('currentUserDisplay').textContent = `${found.FullName} • Role: ${found.Role === 'Faculty' ? 'Sir Samiullah (Faculty)' : found.Role}`;
 
       const isSuperAdmin = (found.Role === 'Sir Faisal' || found.Role === 'President');
       const canViewLeavesTab = (found.Role === 'Sir Faisal' || found.Role === 'President' || found.Role === 'Faculty' || found.Role === 'Council');
@@ -1833,7 +1908,7 @@
       }).join('');
     }
 
-    // 2. RENDER MARK ATTENDANCE (SIR FAISAL, PRESIDENT & FACULTY CAN EDIT/OVERRIDE ANYTIME)
+    // 2. RENDER MARK ATTENDANCE (SIR FAISAL, PRESIDENT & SIR SAMIULLAH CAN EDIT/OVERRIDE ANYTIME)
     function renderMarkAttendanceList() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const isCR = (role === 'CR');
@@ -1858,16 +1933,17 @@
       const banner = document.getElementById('crLockedBanner');
       banner.classList.toggle('hidden', !alreadyMarked);
       if (alreadyMarked) {
+        const displayRole = role === 'Faculty' ? 'Sir Samiullah' : role;
         document.getElementById('crLockedIcon').className = canOverride
           ? 'fa-solid fa-pen-to-square text-emerald-700 text-base'
           : 'fa-solid fa-lock text-emerald-700 text-base';
         document.getElementById('crLockedBadgeText').textContent = canOverride ? 'Edit Mode Active' : 'Locked';
         document.getElementById('crLockedTitle').textContent = canOverride
-          ? `Attendance Marked by ${lockedByWho} (${role} Edit Mode Enabled)`
+          ? `Attendance Marked by ${lockedByWho} (${displayRole} Edit Mode Enabled)`
           : `Attendance Already Submitted & Locked by ${lockedByWho}`;
         document.getElementById('crLockedSub').textContent = canOverride
-          ? `As ${role}, you have full authority to modify any student's status below and click "Save / Update Attendance" to overwrite the record.`
-          : `Semester ${sem} attendance for ${date} is locked. Only Sir Faisal, President, or BBA Faculty can edit saved attendance.`;
+          ? `You have full authority to modify any student's status below and click "Save / Update Attendance" to overwrite the record.`
+          : `Semester ${sem} attendance for ${date} is locked. Only Sir Faisal, President, or Sir Samiullah can edit saved attendance.`;
       }
 
       document.getElementById('markActionButtons').classList.toggle('hidden', lockedForCurrentUser);
@@ -2093,10 +2169,45 @@
       `).join('');
     }
 
-    // 5. RENDER LEAVE REQUESTS (ONLY SIR FAISAL, PRESIDENT & FACULTY CAN APPROVE/DECLINE; COUNCIL IS VIEW-ONLY)
+    // 5. RENDER LEAVE REQUESTS + DEDICATED APPROVED LEAVES LIST WITH REVOKE BUTTON
     function renderLeavesManagementTable() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const canDecideLeaves = hasExecutiveOrFacultyAuthority(role);
+
+      // Render Dedicated Active Approved Leaves Cards at the top of the tab
+      const approvedList = STATE.leaves.filter(lv => lv.Status === 'Approved');
+      const countPill = document.getElementById('approvedLeavesCountPill');
+      if (countPill) countPill.textContent = approvedList.length;
+
+      const cardsBox = document.getElementById('approvedLeavesCardsContainer');
+      if (cardsBox) {
+        if (approvedList.length === 0) {
+          cardsBox.innerHTML = `<div class="col-span-3 text-xs text-emerald-800/70 italic py-2">No active approved leaves right now.</div>`;
+        } else {
+          cardsBox.innerHTML = approvedList.map(lv => {
+            const dCount = getDatesBetween(lv.StartDate, lv.EndDate).length;
+            return `
+              <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-slate-900 text-xs truncate">${lv.StudentName}</span>
+                    <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[10px] font-bold">Sem ${normalizeSem(lv.Semester)}</span>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-600 mt-0.5">${lv.StartDate} → ${lv.EndDate} <strong>(${dCount} ${dCount === 1 ? 'Day' : 'Days'})</strong></div>
+                  <div class="text-[10px] text-slate-400 truncate">${lv.LeaveID} • ${lv.Reason}</div>
+                </div>
+                ${canDecideLeaves ? `
+                  <button onclick="revokeApprovedLeave('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-[11px] font-bold shrink-0 shadow-sm">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Revoke
+                  </button>
+                ` : `
+                  <span class="px-2 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-bold shrink-0">Approved</span>
+                `}
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       const filter = document.getElementById('leaveStatusFilter').value;
       const list = STATE.leaves.filter(lv => filter === 'ALL' || lv.Status === filter);
@@ -2111,8 +2222,11 @@
         let badge = 'bg-amber-100 text-amber-800 border border-amber-300';
         if (lv.Status === 'Approved') badge = 'bg-emerald-100 text-emerald-900 border border-emerald-400';
         if (lv.Status === 'Rejected') badge = 'bg-red-100 text-red-800 border border-red-300';
+        if (lv.Status === 'Revoked') badge = 'bg-slate-200 text-slate-700 border border-slate-400';
 
         const isPending = (lv.Status === 'Pending');
+        const isApproved = (lv.Status === 'Approved');
+        const dayCount = getDatesBetween(lv.StartDate, lv.EndDate).length;
 
         let actionCellHtml = '';
         if (canDecideLeaves) {
@@ -2124,9 +2238,13 @@
               <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Rejected')" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-sm">
                 <i class="fa-solid fa-xmark mr-1"></i> Decline
               </button>
+            ` : isApproved ? `
+              <button onclick="revokeApprovedLeave('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold shadow-sm" title="Revoke Approved Leave & Remove 'L' from Attendance">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Revoke Leave
+              </button>
             ` : `
               <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
-                <i class="fa-solid fa-lock mr-1"></i> Decision Locked
+                <i class="fa-solid fa-lock mr-1"></i> ${lv.Status}
               </span>
             `}
             <button onclick="deleteSingleLeaveRecord('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold" title="Delete Record Permanently">
@@ -2134,10 +2252,9 @@
             </button>
           `;
         } else {
-          // Council Member View-Only Badge
           actionCellHtml = `
             <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
-              <i class="fa-solid fa-eye mr-1"></i> View Only (HOD / Pres / Faculty Decide)
+              <i class="fa-solid fa-eye mr-1"></i> View Only (HOD / Pres / Sir Samiullah)
             </span>
           `;
         }
@@ -2157,6 +2274,7 @@
             <td class="p-3.5 font-mono">
               <div>${lv.StartDate}</div>
               <div class="text-slate-400">to ${lv.EndDate}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-sans font-bold">${dayCount} ${dayCount === 1 ? 'Day' : 'Days'}</span>
             </td>
             <td class="p-3.5 max-w-xs">
               <div class="text-slate-800">${lv.Reason}</div>
@@ -2177,10 +2295,69 @@
       }).join('');
     }
 
+    function removeLocalLeaveAttendanceForStudent(lv) {
+      const stu = STATE.students.find(s =>
+        (lv.StudentID && String(s.StudentID) === String(lv.StudentID)) ||
+        (String(s.Name).toLowerCase() === String(lv.StudentName).toLowerCase() && normalizeSem(s.Semester) === normalizeSem(lv.Semester))
+      );
+      if (stu && STATE.attendance[stu.StudentID]) {
+        const dList = getDatesBetween(lv.StartDate, lv.EndDate);
+        dList.forEach(d => {
+          if (STATE.attendance[stu.StudentID][d] === 'L') {
+            delete STATE.attendance[stu.StudentID][d];
+          }
+        });
+      }
+      return stu;
+    }
+
+    // REVOKE AN ALREADY APPROVED LEAVE
+    async function revokeApprovedLeave(leaveId) {
+      const role = STATE.currentUser ? STATE.currentUser.Role : '';
+      if (!hasExecutiveOrFacultyAuthority(role)) {
+        alert("Access Denied: Only HOD (Sir Faisal), President, and Sir Samiullah can revoke approved leaves.");
+        return;
+      }
+
+      const lv = STATE.leaves.find(x => String(x.LeaveID) === String(leaveId));
+      if (!lv) return;
+
+      const dList = getDatesBetween(lv.StartDate, lv.EndDate);
+      if (!confirm(`Revoke approved leave for ${lv.StudentName} (${lv.StartDate} to ${lv.EndDate} — ${dList.length} ${dList.length === 1 ? 'Day' : 'Days'})?\n\nThis will cancel the leave and remove the 'L' status from their attendance register.`)) {
+        return;
+      }
+
+      const reviewerName = STATE.currentUser ? `${STATE.currentUser.FullName} (${getTodayDateTimeString()})` : 'Admin';
+      const stu = removeLocalLeaveAttendanceForStudent(lv);
+
+      lv.Status = 'Revoked';
+      lv.Remarks = 'Approved leave revoked';
+      lv.ActionBy = reviewerName;
+
+      saveLocalState();
+      refreshAllViews();
+
+      await callBackend({
+        action: 'REVOKE_LEAVE',
+        leaveId: lv.LeaveID,
+        status: 'Revoked',
+        remarks: 'Approved leave revoked',
+        actionBy: reviewerName,
+        userRole: role,
+        datesList: dList,
+        studentId: stu ? stu.StudentID : lv.StudentID,
+        semester: normalizeSem(lv.Semester),
+        fullLeaveObj: lv
+      });
+
+      await syncLeavesBackupMirror();
+      alert(`Leave ${lv.LeaveID} for ${lv.StudentName} has been revoked and removed from the attendance register.`);
+    }
+
     async function decideLeaveRequest(leaveId, newStatus) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       if (!hasExecutiveOrFacultyAuthority(role)) {
-        alert("Access Denied: Only HOD (Sir Faisal), President, and BBA Faculty can approve or decline leaves.");
+        alert("Access Denied: Only HOD (Sir Faisal), President, and Sir Samiullah can approve or decline leaves.");
         return;
       }
 
@@ -2188,10 +2365,12 @@
       if (!lv) return;
 
       if (lv.Status !== 'Pending') {
-        alert(`This leave request has already been ${lv.Status} and is locked.`);
+        alert(`This leave request has already been ${lv.Status}.`);
         renderLeavesManagementTable();
         return;
       }
+
+      const datesList = getDatesBetween(lv.StartDate, lv.EndDate);
 
       let remarks = '';
       if (newStatus === 'Rejected') {
@@ -2203,7 +2382,7 @@
         }
         remarks = remarks.trim();
       } else {
-        if (!confirm(`Approve leave for ${lv.StudentName} (${lv.StartDate} to ${lv.EndDate})?\n\nThis will automatically mark ${lv.StudentName} as 'L' (Leave) in advance for these dates.`)) {
+        if (!confirm(`Approve leave for ${lv.StudentName} (${lv.StartDate} to ${lv.EndDate} — ${datesList.length} ${datesList.length === 1 ? 'Day' : 'Days'})?\n\nThis will automatically mark ${lv.StudentName} as 'L' (Leave) for these exact dates.`)) {
           return;
         }
       }
@@ -2213,7 +2392,6 @@
       lv.Remarks = remarks;
       lv.ActionBy = reviewerName;
 
-      const datesList = getDatesBetween(String(lv.StartDate).substring(0, 10), String(lv.EndDate).substring(0, 10));
       const stu = STATE.students.find(s =>
         (lv.StudentID && String(s.StudentID) === String(lv.StudentID)) ||
         (String(s.Name).toLowerCase() === String(lv.StudentName).toLowerCase() && normalizeSem(s.Semester) === normalizeSem(lv.Semester))
@@ -2250,10 +2428,12 @@
     async function deleteSingleLeaveRecord(leaveId) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       if (!hasExecutiveOrFacultyAuthority(role)) {
-        alert("Access Denied: Only HOD (Sir Faisal), President, and BBA Faculty can delete leave records.");
+        alert("Access Denied: Only HOD (Sir Faisal), President, and Sir Samiullah can delete leave records.");
         return;
       }
       if (!confirm(`Delete leave record ${leaveId} permanently from server?`)) return;
+      const lv = STATE.leaves.find(x => String(x.LeaveID) === String(leaveId));
+      if (lv) removeLocalLeaveAttendanceForStudent(lv);
       STATE.leaves = STATE.leaves.filter(x => String(x.LeaveID) !== String(leaveId));
       saveLocalState();
       refreshAllViews();
@@ -2264,22 +2444,22 @@
     async function clearDecidedLeavesHistory() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       if (!hasExecutiveOrFacultyAuthority(role)) {
-        alert("Access Denied: Only HOD (Sir Faisal), President, and BBA Faculty can clear leave history.");
+        alert("Access Denied: Only HOD (Sir Faisal), President, and Sir Samiullah can clear leave history.");
         return;
       }
-      const decided = STATE.leaves.filter(x => x.Status === 'Approved' || x.Status === 'Rejected');
+      const decided = STATE.leaves.filter(x => x.Status === 'Rejected' || x.Status === 'Revoked');
       if (decided.length === 0) {
-        alert("There are no Approved or Rejected history records to clear.");
+        alert("There are no Rejected or Revoked history records to clear.");
         return;
       }
-      if (!confirm(`Delete all ${decided.length} Approved & Rejected leave records from history? (Pending requests will NOT be deleted).`)) return;
+      if (!confirm(`Delete all ${decided.length} Rejected & Revoked leave records from history? (Pending and Active Approved leaves will NOT be deleted).`)) return;
       const idsToDelete = decided.map(x => x.LeaveID);
-      STATE.leaves = STATE.leaves.filter(x => x.Status === 'Pending');
+      STATE.leaves = STATE.leaves.filter(x => x.Status === 'Pending' || x.Status === 'Approved');
       saveLocalState();
       refreshAllViews();
       await callBackend({ action: 'DELETE_LEAVE', leaveIds: idsToDelete, userRole: role });
       await syncLeavesBackupMirror();
-      alert("Approved and Rejected leave history cleared!");
+      alert("Rejected and Revoked leave history cleared!");
     }
 
     // 6. CONTROL PANEL: STUDENT MASTER
@@ -2455,7 +2635,7 @@
       const tbody = document.getElementById('cpUsersTableBody');
       tbody.innerHTML = STATE.users.map(u => `
         <tr class="hover:bg-slate-50">
-          <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${u.Role === 'Sir Faisal' || u.Role === 'President' ? 'bg-amber-100 text-amber-900' : u.Role === 'Council' ? 'bg-purple-100 text-purple-900' : u.Role === 'Faculty' ? 'bg-sky-100 text-sky-900' : 'bg-emerald-100 text-emerald-800'}">${u.Role}</span></td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${u.Role === 'Sir Faisal' || u.Role === 'President' ? 'bg-amber-100 text-amber-900' : u.Role === 'Council' ? 'bg-purple-100 text-purple-900' : u.Role === 'Faculty' ? 'bg-sky-100 text-sky-900' : 'bg-emerald-100 text-emerald-800'}">${u.Role === 'Faculty' ? 'Sir Samiullah (Faculty)' : u.Role}</span></td>
           <td class="p-3.5 font-bold text-slate-900">${u.FullName}</td>
           <td class="p-3.5 font-mono text-emerald-700 font-bold">${u.Username}</td>
           <td class="p-3.5 font-mono text-slate-700">${u.Password}</td>
