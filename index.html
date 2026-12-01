@@ -3,435 +3,388 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APDC BBA Attendance & Management Portal</title>
+  <title>APDC BBA Department | Attendance, Leaves & Academic Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-    .apdc-logo-box {
-      width: 140px;
-      height: 140px;
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-      border: 2px solid #e2e8f0;
-      margin: 0 auto;
-    }
-    .apdc-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
-    }
-    .nav-btn.active { background-color: #065f46; color: #ffffff; font-weight: 600; }
-    .subtab-btn.active { border-bottom: 3px solid #059669; color: #065f46; font-weight: 700; background-color: #ecfdf5; }
-    @keyframes pulse-dot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.65; }
-    }
-    .status-dot-pulse { animation: pulse-dot 2s infinite; }
-
-    /* Hide scrollbar on horizontal nav bar for clean mobile look */
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f7f5; color: #0f172a; }
+    .emerald-grad { background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #059669 100%); }
+    .gold-accent { color: #d97706; }
+    .nav-pill.active { background-color: #065f46; color: #ffffff; box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25); }
+    .sub-pill.active { background-color: #0f172a; color: #ffffff; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* MOBILE LANDSCAPE & SMALL SCREEN FIX */
-    @media (max-height: 560px), (max-width: 768px) {
-      #mainPortalHeader {
-        position: relative !important;
-      }
-      #announcementBar {
-        padding-top: 2px !important;
-        padding-bottom: 2px !important;
-        font-size: 10px !important;
-      }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .status-dot-pulse { animation: pulseDot 2s infinite; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .print-full { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-800">
+<body class="min-h-screen flex flex-col">
 
-  <!-- ================= LOGIN & PUBLIC STUDENT LEAVE SCREEN ================= -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 border border-emerald-100">
-      <div class="flex justify-end mb-2">
-        <div id="loginServerStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-          <span class="w-2 h-2 rounded-full bg-slate-400"></span> Checking Server...
+  <!-- ===================== 1. LOGIN & PUBLIC STUDENT LEAVE SCREEN ===================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 emerald-grad">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-100">
+      <div class="p-6 sm:p-7 text-center bg-slate-900 text-white relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600/20 border border-emerald-400/40 flex items-center justify-center mb-2.5 text-emerald-400 text-2xl">
+          <i class="fa-solid fa-graduation-cap"></i>
         </div>
+        <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          Abdullah Peoples Degree College
+        </span>
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-2 tracking-tight">Department of Business Administration</h1>
+        <p class="text-xs text-slate-400 mt-0.5">BBA Attendance, Leave & Academic Management Portal</p>
       </div>
 
-      <div class="apdc-logo-box mb-4">
-        <img src="apdc-logo.png" alt="APDC Logo" onerror="this.onerror=null; this.src='https://placehold.co/140x140/ffffff/065f46?text=APSACS+APDC';" />
-      </div>
-      <div class="text-center mb-6">
-        <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-full">APSACS System</span>
-        <h1 class="text-2xl font-extrabold text-slate-900 mt-2">APDC BBA Portal</h1>
-        <p class="text-xs text-slate-500 mt-1">Department Attendance, Leave & Control System</p>
+      <!-- Mode Switcher: Staff Sign In vs Student Leave Portal -->
+      <div class="grid grid-cols-3 bg-slate-100 p-1.5 border-b border-slate-200 text-xs font-bold">
+        <button type="button" onclick="togglePublicLeaveMode('signin')" id="pubTabSignIn" class="py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition">
+          <i class="fa-solid fa-lock mr-1"></i> Portal Login
+        </button>
+        <button type="button" onclick="togglePublicLeaveMode('apply')" id="pubTabApply" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          <i class="fa-solid fa-paper-plane mr-1"></i> Apply Leave
+        </button>
+        <button type="button" onclick="togglePublicLeaveMode('track')" id="pubTabTrack" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          <i class="fa-solid fa-magnifying-glass mr-1"></i> Track Leave
+        </button>
       </div>
 
-      <!-- VIEW 1: STAFF / COUNCIL / CR SIGN IN -->
-      <div id="authBoxSignIn">
-        <form onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Username</label>
-            <div class="relative">
-              <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-400"></i>
-              <input id="loginUser" type="text" required placeholder="Enter username"
-                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password</label>
-            <div class="relative">
-              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400"></i>
-              <input id="loginPass" type="password" required placeholder="Enter password"
-                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-600 focus:outline-none text-sm" />
-            </div>
-          </div>
-          <div id="loginError" class="hidden text-xs font-bold text-center text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200"></div>
-          <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
-          </button>
-        </form>
-
-        <!-- Student Leave Portal Triggers (No Login Required) -->
-        <div class="mt-6 pt-5 border-t border-slate-200">
-          <div class="text-center text-xs font-bold uppercase text-slate-400 mb-3">Student Leave Portal (No Login Needed)</div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="togglePublicLeaveMode('apply')" class="py-2.5 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-paper-plane text-amber-600"></i> Apply for Leave
-            </button>
-            <button type="button" onclick="togglePublicLeaveMode('track')" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass text-emerald-700"></i> Check Leave Status
-            </button>
+      <!-- A. STAFF / COUNCIL / CR SIGN IN -->
+      <form id="authBoxSignIn" onsubmit="handleLogin(event)" class="p-6 sm:p-8 space-y-5">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Username / Official ID</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="loginUser" type="text" required placeholder="e.g. faisal.hod or cr.sem6"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium" />
           </div>
         </div>
-      </div>
 
-      <!-- VIEW 2: STUDENT LEAVE APPLICATION FORM -->
-      <div id="authBoxLeaveApply" class="hidden space-y-4">
-        <div class="flex items-center justify-between border-b pb-2.5">
-          <h3 class="font-extrabold text-slate-900 text-sm"><i class="fa-solid fa-paper-plane text-emerald-700 mr-1.5"></i>Student Leave Application</h3>
-          <button type="button" onclick="togglePublicLeaveMode('signin')" class="text-xs text-slate-500 hover:text-slate-800 font-bold">
-            <i class="fa-solid fa-arrow-left mr-1"></i> Back to Login
-          </button>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+            <input id="loginPass" type="password" required placeholder="••••••••"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium" />
+          </div>
         </div>
 
-        <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 font-medium">
+        <div id="loginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center">
+          Wrong credentials
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+          <span>Sign In to BBA Portal</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+          <span><i class="fa-solid fa-bolt text-emerald-600 mr-1"></i>v17 Turbo Engine</span>
+          <span id="loginServerStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
+            <span class="w-2 h-2 rounded-full bg-amber-500 status-dot-pulse"></span> Connecting...
+          </span>
+        </div>
+      </form>
+
+      <!-- B. PUBLIC STUDENT LEAVE APPLICATION FORM -->
+      <div id="authBoxLeaveApply" class="hidden p-6 sm:p-7 max-h-[78vh] overflow-y-auto">
+        <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
           <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
-          Policy: Maximum <strong>2 approved leaves</strong> are permitted per calendar month.
+          Department Policy: Maximum <strong>2 approved leaves per calendar month</strong> are allowed per student.
         </div>
 
-        <form id="publicLeaveForm" onsubmit="handlePublicLeaveSubmit(event)" class="space-y-3">
+        <div id="lvSubmitErrorBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-semibold"></div>
+
+        <form id="publicLeaveForm" onsubmit="handlePublicLeaveSubmit(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Semester *</label>
-            <select id="lvApplySem" onchange="populateLeaveStudentDropdown(true)" required class="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-slate-50">
-              <option value="II">Semester II</option>
-              <option value="IV">Semester IV</option>
-              <option value="VI">Semester VI</option>
-              <option value="VIII">Semester VIII</option>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">1. Select Your Semester</label>
+            <select id="lvApplySem" onchange="populateLeaveStudentDropdown(true)" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+              <option value="II">BBA Semester II</option>
+              <option value="IV">BBA Semester IV</option>
+              <option value="VI" selected>BBA Semester VI</option>
+              <option value="VIII">BBA Semester VIII</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Student Full Name *</label>
-            <select id="lvApplyNameSelect" required class="w-full px-3 py-2 border rounded-xl text-xs font-semibold bg-white">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">2. Select Your Full Name</label>
+            <select id="lvApplyNameSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
               <option value="">-- Select Your Full Name --</option>
             </select>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Start Date *</label>
-              <input type="date" id="lvApplyStart" required class="w-full px-2.5 py-2 border rounded-xl text-xs" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">From Date</label>
+              <input id="lvApplyStart" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">End Date *</label>
-              <input type="date" id="lvApplyEnd" required class="w-full px-2.5 py-2 border rounded-xl text-xs" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">To Date</label>
+              <input id="lvApplyEnd" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Reason for Leave *</label>
-            <textarea id="lvApplyReason" rows="3" required placeholder="Explain your reason (Medical, family emergency, etc.)..." class="w-full px-3 py-2 border rounded-xl text-xs"></textarea>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Reason for Leave</label>
+            <textarea id="lvApplyReason" rows="2" required placeholder="Medical emergency, family event, official duty..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"></textarea>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Attachment (Optional - Medical / Application Photo)</label>
-            <input type="file" id="lvApplyFile" accept="image/*,.pdf" class="w-full text-xs border p-1.5 rounded-xl bg-slate-50" />
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Supporting Proof (Optional Image/PDF)</label>
+            <input id="lvApplyFile" type="file" accept="image/*,.pdf" class="w-full text-xs border border-slate-200 rounded-xl p-1.5 bg-slate-50" />
           </div>
 
-          <div id="lvSubmitErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold leading-relaxed"></div>
-
-          <button type="submit" id="lvSubmitBtn" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-lg">
+          <button type="submit" id="lvSubmitBtn" class="w-full py-3 rounded-xl emerald-grad text-white font-bold text-sm shadow-lg hover:opacity-95 transition">
             <i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request
           </button>
         </form>
 
-        <!-- Tracking Receipt Box after Confirmed Cloud Save -->
-        <div id="lvReceiptBox" class="hidden bg-emerald-50 border-2 border-emerald-500 p-4 rounded-2xl text-center space-y-2">
-          <div class="text-xs font-bold uppercase text-emerald-800"><i class="fa-solid fa-cloud-check mr-1"></i>Saved to Department Server!</div>
-          <p class="text-[11px] text-slate-600">Submitted for: <strong id="lvGeneratedStudent" class="text-slate-900"></strong></p>
-          <p class="text-[11px] text-slate-600">Save your unique Tracking Code below to check your leave status:</p>
-          <div id="lvGeneratedCode" class="text-xl font-black font-mono text-emerald-900 bg-white py-2 px-4 rounded-xl border border-emerald-300 select-all"></div>
-          <div id="lvGeneratedTime" class="text-[11px] font-semibold text-emerald-700"></div>
-          <button type="button" onclick="togglePublicLeaveMode('track')" class="text-xs text-emerald-700 font-bold underline pt-1 block mx-auto">
-            Go to Leave Status Tracker
+        <!-- Receipt Box After Fast Submit -->
+        <div id="lvReceiptBox" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-2.5">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-600 text-white flex items-center justify-center text-xl">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="font-extrabold text-emerald-950 text-base">Leave Application Submitted!</h3>
+          <p id="lvGeneratedStudent" class="text-xs font-bold text-emerald-800"></p>
+          <div class="py-2 px-4 bg-white rounded-xl border border-emerald-200 inline-block">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-bold">Your Leave Tracking ID</span>
+            <span id="lvGeneratedCode" class="font-mono text-lg font-extrabold text-slate-900"></span>
+          </div>
+          <p id="lvGeneratedTime" class="text-[11px] text-slate-500 font-semibold"></p>
+          <p class="text-[11px] text-slate-600">Save this ID to track approval status in the <strong>Track Leave</strong> tab.</p>
+          <button type="button" onclick="togglePublicLeaveMode('track')" class="w-full py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold">
+            Track Status Now
           </button>
         </div>
       </div>
 
-      <!-- VIEW 3: PUBLIC LEAVE STATUS TRACKER -->
-      <div id="authBoxLeaveTrack" class="hidden space-y-4">
-        <div class="flex items-center justify-between border-b pb-2.5">
-          <h3 class="font-extrabold text-slate-900 text-sm"><i class="fa-solid fa-magnifying-glass text-emerald-700 mr-1.5"></i>Check Leave Status</h3>
-          <button type="button" onclick="togglePublicLeaveMode('signin')" class="text-xs text-slate-500 hover:text-slate-800 font-bold">
-            <i class="fa-solid fa-arrow-left mr-1"></i> Back to Login
-          </button>
-        </div>
-
+      <!-- C. PUBLIC STUDENT LEAVE TRACKER -->
+      <div id="authBoxLeaveTrack" class="hidden p-6 sm:p-7 space-y-4 max-h-[78vh] overflow-y-auto">
         <form onsubmit="handleTrackLeave(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Enter Tracking Code or Your Full Name</label>
-            <input id="lvTrackInput" type="text" required placeholder="e.g. APDC-LV-4829 or Full Name" class="w-full px-3.5 py-2.5 border rounded-xl text-xs font-semibold" />
-          </div>
-          <button type="submit" id="trackSubmitBtn" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs">
+          <label class="block text-xs font-bold uppercase text-slate-500">Enter Leave ID or Your Full Name</label>
+          <input id="lvTrackInput" type="text" required placeholder="e.g. APDC-LV-4821 or M. Jarar Ali"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+          <button type="submit" id="trackSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">
             <i class="fa-solid fa-rotate mr-1"></i> Check Live Status
           </button>
         </form>
-
-        <div id="lvTrackResultBox" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
-      </div>
-
-      <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
-        Army Public Degree College • BBA Department
+        <div id="lvTrackResultBox" class="space-y-3"></div>
       </div>
     </div>
   </div>
 
-  <!-- ================= MAIN APPLICATION ================= -->
-  <div id="appScreen" class="hidden min-h-screen flex flex-col">
-    <!-- Top Header (Compact & Landscape-Friendly) -->
-    <header id="mainPortalHeader" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-col gap-2">
-        <!-- Row 1: Brand + Top-Right Live Server Controls -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl border border-slate-200 p-1 bg-white flex items-center justify-center shrink-0">
-              <img src="apdc-logo.png" alt="Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/60x60/ffffff/065f46?text=APDC';" />
-            </div>
-            <div class="truncate">
-              <div class="flex items-center gap-1.5">
-                <h2 class="font-extrabold text-slate-900 text-sm sm:text-base leading-none truncate">APDC BBA Portal</h2>
-                <span id="sessionBadge" class="text-[10px] sm:text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold shrink-0">Fall 2026</span>
-              </div>
-              <p id="currentUserDisplay" class="text-[11px] text-slate-500 mt-0.5 truncate"></p>
-            </div>
+  <!-- ===================== 2. MAIN AUTHENTICATED PORTAL ===================== -->
+  <div id="appScreen" class="hidden flex-1 flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl emerald-grad text-white flex items-center justify-center font-extrabold shadow">
+            BBA
           </div>
-
-          <!-- LIVE SERVER CONNECTION STATUS + ONE-CLICK REFRESH BUTTON -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <div id="serverConnectionPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <span id="serverConnectionDot" class="w-2 h-2 rounded-full bg-emerald-500 status-dot-pulse"></span>
-              <span id="serverConnectionText" class="hidden sm:inline">Connected to Server</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">APDC BBA Portal</h1>
+              <span id="sessionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Fall 2026</span>
             </div>
-
-            <button onclick="manualRefreshServer()" id="globalRefreshBtn" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[11px] sm:text-xs font-bold shadow-sm transition flex items-center gap-1" title="Fetch Latest Data from Live Server">
-              <i id="globalRefreshIcon" class="fa-solid fa-arrows-rotate"></i>
-              <span>Refresh</span>
-            </button>
-
-            <button onclick="logout()" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm text-red-600 hover:bg-red-50 font-semibold border border-transparent hover:border-red-200" title="Sign Out">
-              <i class="fa-solid fa-power-off"></i>
-            </button>
+            <p id="currentUserDisplay" class="text-[11px] text-slate-500 font-medium"></p>
           </div>
         </div>
 
-        <!-- Row 2: Single-Line Horizontal Scroll Navigation Bar -->
-        <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="switchMainTab('dashboard')" id="nav-dashboard" class="nav-btn active px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        <div class="flex items-center gap-2">
+          <div id="serverConnectionPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
+            <span id="serverConnectionDot" class="w-2 h-2 rounded-full bg-emerald-500 status-dot-pulse"></span>
+            <span id="serverConnectionText">Connected</span>
+          </div>
+
+          <button id="globalRefreshBtn" onclick="manualRefreshServer(true)" title="Sync Latest Data from Server"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+            <i id="globalRefreshIcon" class="fa-solid fa-rotate"></i>
+            <span class="hidden sm:inline">Sync</span>
           </button>
-          <button onclick="switchMainTab('mark')" id="nav-mark" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-clipboard-check"></i> Mark Attendance
+
+          <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
           </button>
-          <button onclick="switchMainTab('sheet')" id="nav-sheet" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-table"></i> Attendance Register
-          </button>
-          <button onclick="switchMainTab('redzone')" id="nav-redzone" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Red Zone
-          </button>
-          <!-- LEAVE TAB (VISIBLE TO SIR FAISAL, PRESIDENT, SIR SAMIULLAH & COUNCIL) -->
-          <button onclick="switchMainTab('leaves')" id="nav-leaves" class="nav-btn hidden px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-envelope-open-text text-emerald-600"></i> Leave Requests
-            <span id="pendingLeavesBadge" class="hidden px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded-full font-extrabold">0</span>
-          </button>
-          <!-- DEPT FILES & CIRCULARS TAB (NOW VISIBLE TO CRs AS WELL!) -->
-          <button onclick="switchMainTab('files')" id="nav-files" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-folder-open text-amber-500"></i> Dept. Files & Circulars
-          </button>
-          <button onclick="switchMainTab('control')" id="nav-control" class="nav-btn hidden px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition shrink-0">
-            <i class="fa-solid fa-sliders"></i> Control Panel
-          </button>
-        </nav>
+        </div>
       </div>
 
-      <!-- Compact Live Department Announcement Banner -->
-      <div id="announcementBar" class="bg-emerald-900 text-emerald-50 text-[11px] py-1 px-4 text-center font-medium truncate">
-        <i class="fa-solid fa-bullhorn mr-1.5 text-amber-400"></i>
-        <span id="announcementText">Welcome to the Official APDC BBA Portal.</span>
-      </div>
+      <!-- Navigation Bar -->
+      <nav class="max-w-7xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button id="nav-dashboard" onclick="switchMainTab('dashboard')" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <i class="fa-solid fa-chart-pie mr-1.5"></i>Dashboard
+        </button>
+        <button id="nav-mark" onclick="switchMainTab('mark')" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <i class="fa-solid fa-user-check mr-1.5"></i>Mark Attendance
+        </button>
+        <button id="nav-sheet" onclick="switchMainTab('sheet')" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <i class="fa-solid fa-table-cells mr-1.5"></i>Attendance Register
+        </button>
+        <button id="nav-redzone" onclick="switchMainTab('redzone')" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-500"></i>Red Zone Alert
+        </button>
+        <button id="nav-leaves" onclick="switchMainTab('leaves')" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">
+          <i class="fa-solid fa-envelope-open-text mr-1"></i>Leave Requests
+          <span id="pendingLeavesBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">0</span>
+        </button>
+        <button id="nav-files" onclick="switchMainTab('files')" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <i class="fa-solid fa-folder-open mr-1.5"></i>Department Files
+        </button>
+        <button id="nav-control" onclick="switchMainTab('control')" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <i class="fa-solid fa-sliders mr-1.5"></i>Control Panel
+        </button>
+      </nav>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 flex-1 space-y-5">
+    <!-- Announcement Ticker -->
+    <div class="bg-emerald-950 text-emerald-100 text-xs py-2 px-4 no-print">
+      <div class="max-w-7xl mx-auto flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase shrink-0">Notice</span>
+        <p id="announcementText" class="truncate font-medium">Welcome to the Official APDC BBA Portal.</p>
+      </div>
+    </div>
 
-      <!-- 1. DASHBOARD TAB -->
-      <section id="tab-dashboard" class="space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Total Active Students</div>
-            <div id="statTotalStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">75</div>
-            <div class="text-[11px] text-emerald-600 mt-1 font-medium">Semesters II, IV, VI, VIII</div>
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-400 uppercase">Active BBA Students</span>
+            <div id="statTotalStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+            <div class="text-[11px] text-emerald-600 font-semibold mt-1">Across Semesters II, IV, VI & VIII</div>
           </div>
-          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-[11px] font-bold uppercase text-slate-400">Department Avg Attendance</div>
-            <div id="statAvgAttendance" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">--%</div>
-            <div class="text-[11px] text-slate-500 mt-1">All Recorded Sessions</div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-400 uppercase">Department Avg.</span>
+            <div id="statAvgAttendance" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0%</div>
+            <div class="text-[11px] text-slate-500 font-semibold mt-1">Includes Approved Leaves (L)</div>
           </div>
-          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-[11px] font-bold uppercase text-red-500">Red Zone Watchlist</div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-400 uppercase">Red Zone Students</span>
             <div id="statRedZoneCount" class="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">0</div>
-            <div id="statRedZoneLabel" class="text-[11px] text-slate-500 mt-1">Below 75% Threshold</div>
+            <div id="statRedZoneLabel" class="text-[11px] text-red-500 font-semibold mt-1">Below 75% Threshold</div>
           </div>
-          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
-            <div class="text-[11px] font-bold uppercase text-amber-600">Pending Leave Requests</div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+            <span class="text-xs font-bold text-slate-400 uppercase">Pending Leaves</span>
             <div id="statPendingLeaves" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
-            <div class="text-[11px] text-slate-500 mt-1">HOD / President / Sir Samiullah</div>
+            <div class="text-[11px] text-slate-500 font-semibold mt-1">Awaiting HOD / Council Review</div>
           </div>
         </div>
 
-        <!-- Semester Breakdown Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" id="semesterCardsGrid"></div>
+        <div>
+          <h2 class="font-extrabold text-slate-800 text-sm uppercase tracking-wider mb-3">Semester Overview</h2>
+          <div id="semesterCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
       </section>
 
-      <!-- 2. MARK ATTENDANCE TAB -->
-      <section id="tab-mark" class="hidden space-y-3">
-        <!-- Lock / Override Banner -->
-        <div id="crLockedBanner" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-900 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <i id="crLockedIcon" class="fa-solid fa-lock text-emerald-700 text-base"></i>
-            <div>
-              <h4 id="crLockedTitle" class="font-extrabold text-xs sm:text-sm">Attendance is Submitted & Locked</h4>
-              <p id="crLockedSub" class="text-[11px] text-emerald-700">This semester's attendance has already been marked for this date.</p>
-            </div>
-          </div>
-          <span id="crLockedBadgeText" class="px-2.5 py-1 bg-emerald-700 text-white text-[11px] font-bold rounded-full uppercase">Locked</span>
-        </div>
-
-        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-end justify-between gap-3">
+      <!-- ==================== TAB 2: MARK ATTENDANCE ==================== -->
+      <section id="tab-mark" class="hidden space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-end justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Select Semester</label>
-              <select id="markSemSelect" onchange="renderMarkAttendanceList()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold disabled:bg-slate-100 disabled:text-slate-600">
-                <option value="I">Semester I</option>
-                <option value="II" selected>Semester II</option>
-                <option value="III">Semester III</option>
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Semester</label>
+              <select id="markSemSelect" onchange="renderMarkAttendanceList()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                <option value="II">Semester II</option>
                 <option value="IV">Semester IV</option>
-                <option value="V">Semester V</option>
-                <option value="VI">Semester VI</option>
-                <option value="VII">Semester VII</option>
+                <option value="VI" selected>Semester VI</option>
                 <option value="VIII">Semester VIII</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Attendance Date</label>
-              <input type="date" id="markDateInput" onchange="renderMarkAttendanceList()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold disabled:bg-slate-100 disabled:text-slate-600" />
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Attendance Date</label>
+              <input id="markDateInput" type="date" onchange="renderMarkAttendanceList()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white" />
             </div>
           </div>
+
           <div id="markActionButtons" class="flex flex-wrap items-center gap-2">
-            <button onclick="markAllStatus('P')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-xs font-bold border border-emerald-200">Mark All Present (P)</button>
-            <button onclick="markAllStatus('NC')" class="px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl text-xs font-bold">No Class (NC)</button>
-            <button id="saveAttBtn" onclick="saveDailyAttendance()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow">
+            <button type="button" onclick="markAllStatus('P')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">All Present (P)</button>
+            <button type="button" onclick="markAllStatus('A')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">All Absent (A)</button>
+            <button type="button" onclick="markAllStatus('NC')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">No Class (NC)</button>
+            <button id="saveAttBtn" type="button" onclick="saveDailyAttendance()" class="px-4 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow hover:opacity-95">
               <i class="fa-solid fa-floppy-disk mr-1"></i> Save / Update Attendance
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
-              <tr>
-                <th class="p-2.5 sm:p-3.5">#</th>
-                <th class="p-2.5 sm:p-3.5">GR No.</th>
-                <th class="p-2.5 sm:p-3.5">Seat No.</th>
-                <th class="p-2.5 sm:p-3.5">Student Name</th>
-                <th class="p-2.5 sm:p-3.5">Father's Name</th>
-                <th class="p-2.5 sm:p-3.5 text-center">Status (P / A / L / NC)</th>
-              </tr>
-            </thead>
-            <tbody id="markAttendanceTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <!-- Lock / Edit Status Banner -->
+        <div id="crLockedBanner" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600/15 flex items-center justify-center shrink-0">
+              <i id="crLockedIcon" class="fa-solid fa-lock text-emerald-700 text-base"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="crLockedBadgeText" class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-extrabold uppercase">Locked</span>
+                <h4 id="crLockedTitle" class="text-xs font-extrabold text-emerald-950"></h4>
+              </div>
+              <p id="crLockedSub" class="text-[11px] text-emerald-800 mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                <tr>
+                  <th class="p-3.5">#</th>
+                  <th class="p-3.5">GR No.</th>
+                  <th class="p-3.5">Seat No.</th>
+                  <th class="p-3.5">Student Name</th>
+                  <th class="p-3.5">Father Name</th>
+                  <th class="p-3.5 text-center">Status (P / A / L / NC)</th>
+                </tr>
+              </thead>
+              <tbody id="markAttendanceTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- 3. ATTENDANCE REGISTER (READ-ONLY VIEW) -->
+      <!-- ==================== TAB 3: ATTENDANCE REGISTER ==================== -->
       <section id="tab-sheet" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
           <div class="flex flex-wrap items-center gap-3">
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Semester</label>
-              <select id="regSemSelect" onchange="renderRegisterTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold disabled:bg-slate-100 disabled:text-slate-600">
-                <option value="I">Semester I</option>
-                <option value="II" selected>Semester II</option>
-                <option value="III">Semester III</option>
-                <option value="IV">Semester IV</option>
-                <option value="V">Semester V</option>
-                <option value="VI">Semester VI</option>
-                <option value="VII">Semester VII</option>
-                <option value="VIII">Semester VIII</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Month Filter</label>
-              <select id="regMonthSelect" onchange="renderRegisterTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold">
-                <option value="ALL">All Recorded Months</option>
-                <option value="2026-08">August 2026</option>
-                <option value="2026-09">September 2026</option>
-                <option value="2026-10">October 2026</option>
-                <option value="2026-11">November 2026</option>
-                <option value="2026-12">December 2026</option>
-              </select>
-            </div>
+            <select id="regSemSelect" onchange="renderRegisterTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+              <option value="II">Semester II</option>
+              <option value="IV">Semester IV</option>
+              <option value="VI" selected>Semester VI</option>
+              <option value="VIII">Semester VIII</option>
+            </select>
+            <select id="regMonthSelect" onchange="renderRegisterTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+              <option value="ALL">All Recorded Months</option>
+            </select>
           </div>
-          <div class="text-xs text-slate-500">
-            <span class="inline-block w-3 h-3 bg-emerald-100 border border-emerald-400 rounded mr-1 align-middle"></span> P = Present
-            <span class="inline-block w-3 h-3 bg-red-100 border border-red-400 rounded ml-3 mr-1 align-middle"></span> A = Absent
-            <span class="inline-block w-3 h-3 bg-amber-100 border border-amber-400 rounded ml-3 mr-1 align-middle"></span> L = Leave
-            <span class="ml-3 text-slate-400 font-semibold"><i class="fa-solid fa-eye mr-1"></i>Read-Only Register</span>
-          </div>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+            <i class="fa-solid fa-print mr-1"></i> Print Register
+          </button>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead id="regTableHead" class="bg-slate-50 border-b border-slate-200 uppercase text-slate-600"></thead>
-            <tbody id="regTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-full">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead id="regTableHead" class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold"></thead>
+              <tbody id="regTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- 4. RED ZONE WATCHLIST -->
+      <!-- ==================== TAB 4: RED ZONE ALERT ==================== -->
       <section id="tab-redzone" class="hidden space-y-4">
-        <div class="bg-red-50 border border-red-200 p-4 rounded-2xl flex items-center justify-between">
+        <div class="bg-red-50 border border-red-200 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="font-bold text-red-900 text-sm sm:text-base"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Red Zone Low-Attendance Watchlist</h3>
-            <p class="text-xs text-red-700 mt-0.5">Students whose cumulative attendance is below the required threshold (<span id="rzThresholdSpan">75</span>%).</p>
+            <h3 class="font-extrabold text-red-900 text-sm">Short Attendance Warning List (&lt; <span id="rzThresholdSpan">75</span>%)</h3>
+            <p class="text-xs text-red-700">Students listed below require immediate warning notices or parental intimation.</p>
           </div>
-          <select id="rzSemFilter" onchange="renderRedZoneTable()" class="px-3 py-2 rounded-xl border border-red-300 bg-white text-xs font-bold">
+          <select id="rzSemFilter" onchange="renderRedZoneTable()" class="px-3.5 py-2 rounded-xl border border-red-200 bg-white text-xs font-bold text-red-900">
             <option value="ALL">All Semesters</option>
             <option value="II">Semester II</option>
             <option value="IV">Semester IV</option>
@@ -440,114 +393,77 @@
           </select>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr>
-                <th class="p-3.5">Semester</th>
-                <th class="p-3.5">GR No.</th>
-                <th class="p-3.5">Seat No.</th>
-                <th class="p-3.5">Student Name</th>
-                <th class="p-3.5">Father's Name</th>
-                <th class="p-3.5 text-center">Present / Total</th>
-                <th class="p-3.5 text-center">Attendance %</th>
-              </tr>
-            </thead>
-            <tbody id="redZoneTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                <tr>
+                  <th class="p-3.5">Semester</th>
+                  <th class="p-3.5">GR No.</th>
+                  <th class="p-3.5">Seat No.</th>
+                  <th class="p-3.5">Student Name</th>
+                  <th class="p-3.5">Father Name</th>
+                  <th class="p-3.5 text-center">Present / Total</th>
+                  <th class="p-3.5 text-center">Percentage</th>
+                </tr>
+              </thead>
+              <tbody id="redZoneTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- 5. LEAVE REQUESTS TAB (CLEAN SUB-TABS: NEW PENDING REQUESTS vs ACCEPTED & HISTORY WITH REVOKE) -->
+      <!-- ==================== TAB 5: LEAVE REQUESTS MANAGEMENT ==================== -->
       <section id="tab-leaves" class="hidden space-y-4">
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base"><i class="fa-solid fa-envelope-open-text text-emerald-700 mr-2"></i>Student Leave Applications & History</h3>
-            <p id="leavesRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Max <strong>2 approved leaves per calendar month</strong> per student. Decision & revoke authority: HOD (Sir Faisal), President, and Sir Samiullah.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btnManualLeaveEntry" onclick="toggleManualLeaveBox()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold">
-              <i class="fa-solid fa-plus mr-1"></i> Enter Student Ref ID / Emergency Leave
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="sub-lv-sub-pending" onclick="switchLeavesSubTab('lv-sub-pending')" class="sub-pill active px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+              Pending Queue (<span id="subTabPendingCount">0</span>)
             </button>
-            <button onclick="manualRefreshServer()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
-              <i class="fa-solid fa-rotate mr-1"></i> Sync Leaves
+            <button id="sub-lv-sub-history" onclick="switchLeavesSubTab('lv-sub-history')" class="sub-pill px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+              Approved & History (<span id="subTabApprovedCount">0</span>)
             </button>
           </div>
+          <button id="btnManualLeaveEntry" onclick="toggleManualLeaveBox()" class="px-3.5 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow">
+            <i class="fa-solid fa-plus mr-1"></i> Add Manual Leave
+          </button>
         </div>
 
-        <!-- LEAVE REQUESTS SUB-TABS NAVIGATION -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between overflow-hidden">
-          <div class="flex flex-wrap">
-            <button onclick="switchLeavesSubTab('lv-sub-pending')" id="sub-lv-sub-pending" class="subtab-btn active px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-              <i class="fa-solid fa-inbox text-amber-600"></i> 1. New Leave Requests (Pending)
-              <span id="subTabPendingCount" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-full text-xs font-extrabold">0</span>
-            </button>
-            <button onclick="switchLeavesSubTab('lv-sub-history')" id="sub-lv-sub-history" class="subtab-btn px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-              <i class="fa-solid fa-calendar-check text-emerald-700"></i> 2. Accepted Leaves & History (Revoke)
-              <span id="subTabApprovedCount" class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded-full text-xs font-extrabold">0</span>
-            </button>
+        <!-- Manual Leave Entry Form -->
+        <form id="manualLeaveEntryBox" onsubmit="handleManualCouncilLeave(event)" class="hidden bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
+          <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Record Official / Emergency Leave</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="manLvSem" onchange="populateManualLeaveStudents()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+              <option value="II">Semester II</option>
+              <option value="IV">Semester IV</option>
+              <option value="VI" selected>Semester VI</option>
+              <option value="VIII">Semester VIII</option>
+            </select>
+            <select id="manLvStu" required class="px-3 py-2 rounded-xl border text-xs font-bold"></select>
+            <input id="manLvStart" type="date" required class="px-3 py-2 rounded-xl border text-xs font-bold" />
+            <input id="manLvEnd" type="date" required class="px-3 py-2 rounded-xl border text-xs font-bold" />
           </div>
-        </div>
-
-        <!-- QUICK MANUAL / EMERGENCY LEAVE ENTRY BOX -->
-        <div id="manualLeaveEntryBox" class="hidden bg-emerald-50/70 border border-emerald-300 p-5 rounded-2xl space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h4 class="font-extrabold text-emerald-950 text-sm"><i class="fa-solid fa-file-medical mr-1.5 text-emerald-700"></i>Log Student Leave by Reference ID / Direct Entry</h4>
-              <p class="text-xs text-emerald-800">Enter a student's Reference ID or emergency leave directly here to register it on the server.</p>
-            </div>
-            <button type="button" onclick="toggleManualLeaveBox()" class="text-xs text-slate-500 font-bold hover:underline">Close</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="manLvId" type="text" placeholder="Optional Custom ID (auto-generated if blank)" class="px-3 py-2 rounded-xl border text-xs" />
+            <input id="manLvReason" type="text" required placeholder="Reason / Official Note" class="sm:col-span-2 px-3 py-2 rounded-xl border text-xs" />
           </div>
-          <form onsubmit="handleManualCouncilLeave(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ref / Tracking ID</label>
-              <input id="manLvId" type="text" placeholder="e.g. APDC-LV-4821" class="w-full px-3 py-2 border rounded-xl text-xs font-mono bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Semester *</label>
-              <select id="manLvSem" onchange="populateManualLeaveStudents()" class="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white">
-                <option value="II">Semester II</option>
-                <option value="IV">Semester IV</option>
-                <option value="VI">Semester VI</option>
-                <option value="VIII">Semester VIII</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Student Name *</label>
-              <select id="manLvStu" class="w-full px-3 py-2 border rounded-xl text-xs font-semibold bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Start Date *</label>
-              <input id="manLvStart" type="date" required class="w-full px-2.5 py-2 border rounded-xl text-xs bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">End Date *</label>
-              <input id="manLvEnd" type="date" required class="w-full px-2.5 py-2 border rounded-xl text-xs bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Reason *</label>
-              <input id="manLvReason" type="text" required placeholder="Medical / Emergency..." class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
-            </div>
-            <div class="sm:col-span-2 md:col-span-6 flex justify-end gap-2 pt-1">
-              <button type="submit" id="manLvSubmitBtn" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow">
-                <i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server
-              </button>
-            </div>
-          </form>
-        </div>
+          <button id="manLvSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+            <i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server
+          </button>
+        </form>
 
-        <!-- LEAVE SUB-TAB 1: NEW PENDING LEAVE REQUESTS -->
-        <div id="lv-sub-pending" class="space-y-4">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+        <!-- Sub-Tab 1: Pending Queue -->
+        <div id="lv-sub-pending" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
                 <tr>
-                  <th class="p-3.5">Tracking ID & Applied Time</th>
-                  <th class="p-3.5">Student & Sem</th>
+                  <th class="p-3.5">Leave ID & Timestamp</th>
+                  <th class="p-3.5">Student</th>
                   <th class="p-3.5">Monthly Quota</th>
-                  <th class="p-3.5">Leave Dates & Duration</th>
-                  <th class="p-3.5">Reason & Attachment</th>
-                  <th class="p-3.5 text-right">Approve / Decline</th>
+                  <th class="p-3.5">Dates</th>
+                  <th class="p-3.5">Reason & Proof</th>
+                  <th class="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody id="pendingLeavesTableBody" class="divide-y divide-slate-100"></tbody>
@@ -555,1067 +471,321 @@
           </div>
         </div>
 
-        <!-- LEAVE SUB-TAB 2: ACCEPTED LEAVES (WITH REVOKE) & DECISION HISTORY -->
+        <!-- Sub-Tab 2: Active Approved Cards + Full History -->
         <div id="lv-sub-history" class="hidden space-y-4">
-          <!-- Dedicated Active Approved Leaves Cards with Revoke Button -->
-          <div class="bg-emerald-50/70 border border-emerald-300 p-4 rounded-2xl space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid fa-calendar-check text-emerald-700 text-sm"></i>
-                <h4 class="font-extrabold text-emerald-950 text-xs sm:text-sm">Active Approved Student Leaves</h4>
-                <span id="approvedLeavesCountPill" class="px-2 py-0.5 bg-emerald-700 text-white rounded-full text-[10px] font-extrabold">0</span>
-              </div>
-              <span class="text-[11px] text-emerald-800 font-medium">Revoking an approved leave automatically removes 'L' from the student's attendance register and frees up their monthly quota.</span>
+          <div class="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-emerald-950 text-xs uppercase tracking-wider">
+                Active Approved Leaves (<span id="approvedLeavesCountPill">0</span>)
+              </h4>
+              <span class="text-[11px] text-emerald-700 font-semibold">Auto-marked as 'L' on Register</span>
             </div>
-            <div id="approvedLeavesCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            <div id="approvedLeavesCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
           </div>
 
-          <!-- Filter & Clear History Bar -->
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-600">Filter Archive:</label>
-              <select id="leaveHistoryFilter" onchange="renderLeavesManagementTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-                <option value="ALL_DECIDED">All Decided (Approved, Rejected & Revoked)</option>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+              <select id="leaveHistoryFilter" onchange="renderLeavesManagementTable()" class="px-3 py-1.5 rounded-xl border text-xs font-bold bg-white">
+                <option value="ALL_DECIDED">All Decided Leaves</option>
                 <option value="Approved">Approved Only</option>
                 <option value="Rejected">Rejected Only</option>
                 <option value="Revoked">Revoked Only</option>
               </select>
+              <button id="btnClearLeaveHistory" onclick="clearDecidedLeavesHistory()" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">
+                <i class="fa-solid fa-broom mr-1"></i> Clear Rejected / Revoked History
+              </button>
             </div>
-            <button id="btnClearLeaveHistory" onclick="clearDecidedLeavesHistory()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold">
-              <i class="fa-solid fa-trash-can mr-1"></i> Clear Rejected / Revoked History
-            </button>
-          </div>
-
-          <!-- Complete Decided History Table -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-                <tr>
-                  <th class="p-3.5">Tracking ID & Applied Time</th>
-                  <th class="p-3.5">Student & Sem</th>
-                  <th class="p-3.5">Leave Dates & Duration</th>
-                  <th class="p-3.5">Reason & Attachment</th>
-                  <th class="p-3.5">Status & Remarks</th>
-                  <th class="p-3.5">Reviewed By</th>
-                  <th class="p-3.5 text-right">Revoke / Delete</th>
-                </tr>
-              </thead>
-              <tbody id="historyLeavesTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th class="p-3.5">Leave ID</th>
+                    <th class="p-3.5">Student</th>
+                    <th class="p-3.5">Dates</th>
+                    <th class="p-3.5">Reason</th>
+                    <th class="p-3.5">Decision</th>
+                    <th class="p-3.5">Action By</th>
+                    <th class="p-3.5 text-right">Manage</th>
+                  </tr>
+                </thead>
+                <tbody id="historyLeavesTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 6. DEPARTMENT FILES & CIRCULARS VIEW (ACCESSIBLE TO ALL ROLES INCLUDING CRs) -->
+      <!-- ==================== TAB 6: DEPARTMENT FILES ==================== -->
       <section id="tab-files" class="hidden space-y-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-folder-tree text-amber-500 mr-2"></i>APDC BBA Department Files & Circulars</h3>
-            <p class="text-xs text-slate-500">Official timetables, notifications, circulars, and academic documents uploaded by Sir Faisal, President & Sir Samiullah.</p>
-          </div>
-          <select id="publicFileCatFilter" onchange="renderDepartmentFiles()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+          <h3 class="font-extrabold text-slate-900 text-sm">Official Circulars, Timetables & Date Sheets</h3>
+          <select id="publicFileCatFilter" onchange="renderDepartmentFiles()" class="px-3.5 py-2 rounded-xl border text-xs font-bold bg-white">
             <option value="ALL">All Categories</option>
-            <option value="Timetables">Timetables</option>
-            <option value="Policies & Circulars">Policies & Circulars</option>
-            <option value="Results & Exams">Results & Exams</option>
-            <option value="SBP & Financial">SBP & Financial</option>
-            <option value="General Documents">General Documents</option>
+            <option value="Timetable">Timetable</option>
+            <option value="Date Sheet">Date Sheet</option>
+            <option value="Notice / Circular">Notice / Circular</option>
+            <option value="Syllabus / Outline">Syllabus / Outline</option>
+            <option value="General">General</option>
           </select>
         </div>
         <div id="publicFilesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- 7. CONTROL PANEL (SIR FAISAL & PRESIDENT ONLY) -->
-      <section id="tab-control" class="hidden space-y-6">
-        <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-6 rounded-2xl shadow-lg flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span class="px-2.5 py-1 bg-amber-400 text-slate-950 font-extrabold text-xs rounded-full uppercase">Executive Office Control</span>
-            <h2 class="text-2xl font-extrabold mt-2"><i class="fa-solid fa-sliders mr-2 text-amber-400"></i>Master Control Panel</h2>
-            <p class="text-xs text-slate-300 mt-1">Real-time executive management for <strong>Sir Faisal</strong> & <strong>M. Jarar Ali Khadim (President)</strong>.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="deduplicateStudentsNow()" id="dedupBtn" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs shadow transition flex items-center gap-1.5">
-              <i class="fa-solid fa-broom"></i> Clean Up Duplicate Students
-            </button>
-            <button id="syncCloudBtn" onclick="syncSeedDataToCloud()" class="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-xs shadow-lg transition flex items-center gap-1.5">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Reset & Sync 75 Master Students
-            </button>
-          </div>
-        </div>
-
-        <!-- Control Panel Sub-Navigation -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-wrap overflow-hidden">
-          <button onclick="switchControlSubTab('cp-students')" id="sub-cp-students" class="subtab-btn active px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-user-graduate"></i> 1. Student Master
+      <!-- ==================== TAB 7: CONTROL PANEL (SUPER ADMIN) ==================== -->
+      <section id="tab-control" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="sub-cp-students" onclick="switchControlSubTab('cp-students')" class="sub-pill active px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+            Student Master List
           </button>
-          <button onclick="switchControlSubTab('cp-users')" id="sub-cp-users" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-user-shield"></i> 2. Council, CRs & Passwords
+          <button id="sub-cp-users" onclick="switchControlSubTab('cp-users')" class="sub-pill px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+            Council & CR Accounts
           </button>
-          <button onclick="switchControlSubTab('cp-files')" id="sub-cp-files" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-cloud-arrow-up"></i> 3. Upload Dept. Files
+          <button id="sub-cp-files" onclick="switchControlSubTab('cp-files')" class="sub-pill px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+            Upload Drive Files
           </button>
-          <button onclick="switchControlSubTab('cp-settings')" id="sub-cp-settings" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-gears"></i> 4. Settings & Promotions
+          <button id="sub-cp-settings" onclick="switchControlSubTab('cp-settings')" class="sub-pill px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+            Settings & Promotions
           </button>
-          <button onclick="switchControlSubTab('cp-code')" id="sub-cp-code" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-code text-emerald-700"></i> 5. System Source Code
+          <button id="sub-cp-code" onclick="switchControlSubTab('cp-code')" class="sub-pill px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200">
+            Source Code Vault
           </button>
         </div>
 
-        <!-- SUBTAB 1: STUDENT MASTER & MISSING CREDENTIALS -->
+        <!-- CP 1: Student Master -->
         <div id="cp-students" class="space-y-4">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 class="font-bold text-slate-900">Add New Student / Edit Existing Student Credentials</h4>
-                <p class="text-xs text-slate-500">Duplicate-protected: clicking Save updates the student on the live server once without creating multiple copies.</p>
-              </div>
-              <button onclick="resetStudentForm()" class="text-xs text-emerald-700 font-bold hover:underline">Clear Form</button>
+          <form onsubmit="handleSaveStudent(event)" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Add or Edit Student Credentials</h4>
+              <button type="button" onclick="resetStudentForm()" class="text-xs text-slate-400 hover:text-slate-700 font-bold">Clear Form</button>
             </div>
-
-            <form onsubmit="handleSaveStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2">
-              <input type="hidden" id="stuFormId" />
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
-                <input id="stuFormName" required type="text" placeholder="Student Full Name" class="w-full px-3 py-2 border rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Father's Name *</label>
-                <input id="stuFormFather" required type="text" placeholder="Father's Name" class="w-full px-3 py-2 border rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Semester *</label>
-                <select id="stuFormSem" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
-                  <option value="I">Semester I</option>
-                  <option value="II" selected>Semester II</option>
-                  <option value="III">Semester III</option>
-                  <option value="IV">Semester IV</option>
-                  <option value="V">Semester V</option>
-                  <option value="VI">Semester VI</option>
-                  <option value="VII">Semester VII</option>
-                  <option value="VIII">Semester VIII</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Gender</label>
-                <select id="stuFormGender" class="w-full px-3 py-2 border rounded-xl text-xs">
-                  <option value="M">Male (M)</option>
-                  <option value="F">Female (F)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-amber-700 mb-1">GR No. (Fill when available)</label>
-                <input id="stuFormGR" type="text" placeholder="e.g. 932741" class="w-full px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-amber-700 mb-1">Seat No. (Fill when available)</label>
-                <input id="stuFormSeat" type="text" placeholder="e.g. A-2510454104019" class="w-full px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-amber-700 mb-1">Enrolment No. (Fill when available)</label>
-                <input id="stuFormEnr" type="text" placeholder="e.g. BAC/APCM/12358/2023" class="w-full px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-xl text-xs" />
-              </div>
-              <div class="flex items-end">
-                <button type="submit" id="saveStudentBtn" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow">
-                  <i class="fa-solid fa-check mr-1"></i> Save Student Record
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Filter Bar for Student Master Table -->
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="cpStuSemFilter" onchange="renderControlStudents()" class="px-3 py-2 border rounded-xl text-xs font-bold">
-                <option value="ALL">All Semesters</option>
-                <option value="I">Semester I</option>
+            <input id="stuFormId" type="hidden" />
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="stuFormName" type="text" required placeholder="Full Name" class="px-3 py-2 rounded-xl border text-xs font-semibold" />
+              <input id="stuFormFather" type="text" required placeholder="Father Name" class="px-3 py-2 rounded-xl border text-xs font-semibold" />
+              <select id="stuFormSem" class="px-3 py-2 rounded-xl border text-xs font-bold">
                 <option value="II">Semester II</option>
-                <option value="III">Semester III</option>
                 <option value="IV">Semester IV</option>
-                <option value="V">Semester V</option>
                 <option value="VI">Semester VI</option>
-                <option value="VII">Semester VII</option>
                 <option value="VIII">Semester VIII</option>
               </select>
-              <input id="cpStuSearch" oninput="renderControlStudents()" type="text" placeholder="Search name, GR, or Seat No..." class="px-3 py-2 border rounded-xl text-xs w-60" />
-              <label class="flex items-center gap-2 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl cursor-pointer">
-                <input type="checkbox" id="cpMissingOnly" onchange="renderControlStudents()" />
-                Show Missing GR / Seat / Enrolment Only
+              <select id="stuFormGender" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                <option value="M">Male (M)</option>
+                <option value="F">Female (F)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="stuFormGR" type="text" placeholder="GR Number" class="px-3 py-2 rounded-xl border text-xs font-mono" />
+              <input id="stuFormSeat" type="text" placeholder="Seat Number" class="px-3 py-2 rounded-xl border text-xs font-mono" />
+              <input id="stuFormEnr" type="text" placeholder="Enrolment Number" class="px-3 py-2 rounded-xl border text-xs font-mono" />
+              <button id="saveStudentBtn" type="submit" class="px-4 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow">
+                <i class="fa-solid fa-check mr-1"></i> Save Student Record
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cpStuSemFilter" onchange="renderControlStudents()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                <option value="ALL">All Semesters</option>
+                <option value="II">Semester II</option>
+                <option value="IV">Semester IV</option>
+                <option value="VI">Semester VI</option>
+                <option value="VIII">Semester VIII</option>
+              </select>
+              <input id="cpStuSearch" oninput="renderControlStudents()" type="text" placeholder="Search name, GR, seat..." class="px-3 py-2 rounded-xl border text-xs" />
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                <input id="cpMissingOnly" onchange="renderControlStudents()" type="checkbox" /> Missing GR/Seat/Enr Only
               </label>
             </div>
-            <span id="cpStuCountBadge" class="text-xs font-bold text-slate-500"></span>
-          </div>
-
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-                <tr>
-                  <th class="p-3">Sem</th>
-                  <th class="p-3">GR No.</th>
-                  <th class="p-3">Seat No.</th>
-                  <th class="p-3">Enrolment No.</th>
-                  <th class="p-3">Student Name</th>
-                  <th class="p-3">Father's Name</th>
-                  <th class="p-3">Gender</th>
-                  <th class="p-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="cpStudentsTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- SUBTAB 2: USERNAMES, PASSWORDS & QUICK CR MANAGER -->
-        <div id="cp-users" class="hidden space-y-4">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-slate-900">Appoint New CR / Manage Council & Sir Samiullah Logins</h4>
-                <p class="text-xs text-slate-500">Easily create a new login when a new semester or CR is appointed, change any password, or delete old CR accounts below.</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="quickFillNewCR()" class="px-3 py-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 rounded-xl text-xs font-bold">
-                  <i class="fa-solid fa-bolt mr-1"></i> Quick Appoint New CR
-                </button>
-                <button type="button" onclick="resetUserForm()" class="text-xs text-slate-500 hover:underline">Clear</button>
-              </div>
+            <div class="flex items-center gap-2">
+              <span id="cpStuCountBadge" class="text-xs font-bold text-slate-500"></span>
+              <button id="dedupBtn" onclick="deduplicateStudentsNow()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                <i class="fa-solid fa-broom"></i> Clean Up Duplicate Students
+              </button>
             </div>
-
-            <form onsubmit="handleSaveUser(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
-              <input type="hidden" id="userFormId" />
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Holder Name / Title *</label>
-                <input id="userFormFullName" required placeholder="e.g. Sir Samiullah" class="w-full px-3 py-2 border rounded-xl text-xs" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Role *</label>
-                <select id="userFormRole" onchange="autoSuggestCRCreds()" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
-                  <option value="CR" selected>Class Representative (CR)</option>
-                  <option value="Council">Council Member (View Leaves)</option>
-                  <option value="Faculty">Sir Samiullah / BBA Faculty (Edit Attendance + Approve Leaves)</option>
-                  <option value="President">President (Full Control)</option>
-                  <option value="Sir Faisal">Sir Faisal (Full Control)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Assigned Semester *</label>
-                <select id="userFormSem" onchange="autoSuggestCRCreds()" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
-                  <option value="I">Semester I</option>
-                  <option value="II" selected>Semester II</option>
-                  <option value="III">Semester III</option>
-                  <option value="IV">Semester IV</option>
-                  <option value="V">Semester V</option>
-                  <option value="VI">Semester VI</option>
-                  <option value="VII">Semester VII</option>
-                  <option value="VIII">Semester VIII</option>
-                  <option value="ALL">ALL Semesters</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Username (ID) *</label>
-                <input id="userFormUsername" required placeholder="e.g. cr.sem1" class="w-full px-3 py-2 border rounded-xl text-xs font-mono" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Password *</label>
-                <input id="userFormPassword" required placeholder="e.g. bba1cr55" class="w-full px-3 py-2 border rounded-xl text-xs font-mono" />
-              </div>
-              <div class="flex items-end">
-                <button type="submit" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow">
-                  <i class="fa-solid fa-user-plus mr-1"></i> Save / Update ID
-                </button>
-              </div>
-            </form>
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-                <tr>
-                  <th class="p-3.5">Role</th>
-                  <th class="p-3.5">Holder Name</th>
-                  <th class="p-3.5">Username (ID)</th>
-                  <th class="p-3.5">Password</th>
-                  <th class="p-3.5">Semester Scope</th>
-                  <th class="p-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="cpUsersTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th class="p-3">Sem</th>
+                    <th class="p-3">GR No.</th>
+                    <th class="p-3">Seat No.</th>
+                    <th class="p-3">Enrolment No.</th>
+                    <th class="p-3">Name</th>
+                    <th class="p-3">Father Name</th>
+                    <th class="p-3">Gender</th>
+                    <th class="p-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cpStudentsTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        <!-- SUBTAB 3: UPLOAD & ORGANIZE DEPARTMENT FILES -->
-        <div id="cp-files" class="hidden space-y-4">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-            <div>
-              <h4 class="font-bold text-slate-900">Upload Official Department Document</h4>
-              <p class="text-xs text-slate-500">Files are automatically organized into Google Drive folders (`APDC_BBA_Department_Files`) and linked in the portal (visible to Faculty, Council & CRs).</p>
+        <!-- CP 2: Council & CR Accounts -->
+        <div id="cp-users" class="hidden space-y-4">
+          <form onsubmit="handleSaveUser(event)" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Create or Update Staff / Council / CR Account</h4>
+              <div class="space-x-2">
+                <button type="button" onclick="quickFillNewCR()" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">+ Quick New CR</button>
+                <button type="button" onclick="resetUserForm()" class="text-xs text-slate-400 font-bold">Reset</button>
+              </div>
             </div>
-            <form onsubmit="handleFileUpload(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Select File *</label>
-                <input type="file" id="uploadFileInput" required class="w-full text-xs border p-1.5 rounded-xl bg-slate-50" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Folder Category *</label>
-                <select id="uploadFileCategory" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
-                  <option value="Timetables">Timetables</option>
-                  <option value="Policies & Circulars">Policies & Circulars</option>
-                  <option value="Results & Exams">Results & Exams</option>
-                  <option value="SBP & Financial">SBP & Financial</option>
-                  <option value="General Documents">General Documents</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Short Description / Note</label>
-                <input type="text" id="uploadFileDesc" placeholder="e.g. Fall 2026 Exam Schedule" class="w-full px-3 py-2 border rounded-xl text-xs" />
-              </div>
-              <div class="flex items-end">
-                <button type="submit" id="uploadBtn" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow">
-                  <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload to Google Drive
-                </button>
-              </div>
-            </form>
-          </div>
+            <input id="userFormId" type="hidden" />
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+              <input id="userFormFullName" type="text" required placeholder="Full Display Name" class="px-3 py-2 rounded-xl border text-xs font-semibold" />
+              <input id="userFormUsername" type="text" required placeholder="Username" class="px-3 py-2 rounded-xl border text-xs font-mono" />
+              <input id="userFormPassword" type="text" required placeholder="Password" class="px-3 py-2 rounded-xl border text-xs font-mono" />
+              <select id="userFormRole" onchange="autoSuggestCRCreds()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                <option value="CR">Class Representative (CR)</option>
+                <option value="Council">Student Council</option>
+                <option value="Faculty">Faculty (Sir Samiullah)</option>
+                <option value="President">President</option>
+                <option value="Sir Faisal">Sir Faisal (HOD)</option>
+              </select>
+              <select id="userFormSem" onchange="autoSuggestCRCreds()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                <option value="ALL">All Semesters</option>
+                <option value="II">Semester II</option>
+                <option value="IV">Semester IV</option>
+                <option value="VI">Semester VI</option>
+                <option value="VIII">Semester VIII</option>
+              </select>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow">
+              Save Account Credentials
+            </button>
+          </form>
 
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                  <tr>
+                    <th class="p-3.5">Role</th>
+                    <th class="p-3.5">Full Name</th>
+                    <th class="p-3.5">Username</th>
+                    <th class="p-3.5">Password</th>
+                    <th class="p-3.5">Access Scope</th>
+                    <th class="p-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cpUsersTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CP 3: Upload Files -->
+        <div id="cp-files" class="hidden space-y-4">
+          <form onsubmit="handleFileUpload(event)" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Upload Department File to Google Drive</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="uploadFileInput" type="file" required class="text-xs border rounded-xl p-2 bg-slate-50" />
+              <select id="uploadFileCategory" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                <option value="Timetable">Timetable</option>
+                <option value="Date Sheet">Date Sheet</option>
+                <option value="Notice / Circular">Notice / Circular</option>
+                <option value="Syllabus / Outline">Syllabus / Outline</option>
+                <option value="General">General</option>
+              </select>
+              <input id="uploadFileDesc" type="text" placeholder="Short description..." class="px-3 py-2 rounded-xl border text-xs" />
+            </div>
+            <button id="uploadBtn" type="submit" class="px-4 py-2 rounded-xl emerald-grad text-white text-xs font-bold shadow">
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload to Google Drive
+            </button>
+          </form>
           <div id="cpFilesList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </div>
 
-        <!-- SUBTAB 4: SYSTEM SETTINGS & BATCH PROMOTIONS -->
-        <div id="cp-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-            <h4 class="font-bold text-slate-900"><i class="fa-solid fa-sliders mr-2 text-emerald-700"></i>Global Portal Configuration</h4>
+        <!-- CP 4: Settings & Promotions -->
+        <div id="cp-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Academic & Alert Settings</h4>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Academic Session Title</label>
-              <input id="setSessionInput" type="text" value="Fall 2026" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <label class="block text-xs font-bold text-slate-500 mb-1">Academic Session Title</label>
+              <input id="setSessionInput" type="text" class="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Red Zone Minimum Attendance Threshold (%)</label>
-              <input id="setThresholdInput" type="number" min="50" max="95" value="75" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <label class="block text-xs font-bold text-slate-500 mb-1">Red Zone Minimum Attendance (%)</label>
+              <input id="setThresholdInput" type="number" min="50" max="95" class="w-full px-3 py-2 rounded-xl border text-xs font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Department Live Announcement Banner</label>
-              <input id="setAnnouncementInput" type="text" value="Welcome to the Official APDC BBA Portal." class="w-full px-3 py-2 border rounded-xl text-sm" />
+              <label class="block text-xs font-bold text-slate-500 mb-1">Top Notice Banner Text</label>
+              <input id="setAnnouncementInput" type="text" class="w-full px-3 py-2 rounded-xl border text-xs" />
             </div>
-            <button onclick="saveGlobalSettings()" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs">
+            <button onclick="saveGlobalSettings()" class="px-4 py-2 rounded-xl emerald-grad text-white text-xs font-bold">
               Save Global Settings
             </button>
           </div>
 
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-            <h4 class="font-bold text-slate-900"><i class="fa-solid fa-graduation-cap mr-2 text-amber-600"></i>Batch Semester Promotion</h4>
-            <p class="text-xs text-slate-500">Promote an entire semester batch to the next semester without touching the spreadsheet.</p>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Current Semester</label>
-                <select id="promoFromSem" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
-                  <option value="I">Semester I</option>
-                  <option value="II" selected>Semester II</option>
-                  <option value="III">Semester III</option>
-                  <option value="IV">Semester IV</option>
-                  <option value="V">Semester V</option>
-                  <option value="VI">Semester VI</option>
-                  <option value="VII">Semester VII</option>
-                  <option value="VIII">Semester VIII</option>
+            <div class="space-y-2">
+              <h4 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider">Semester Batch Promotion</h4>
+              <div class="flex items-center gap-2">
+                <select id="promoFromSem" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                  <option value="II">From Sem II</option>
+                  <option value="IV">From Sem IV</option>
+                  <option value="VI">From Sem VI</option>
+                  <option value="VIII">From Sem VIII</option>
                 </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Promote To</label>
-                <select id="promoToSem" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
-                  <option value="II">Semester II</option>
-                  <option value="III" selected>Semester III</option>
-                  <option value="IV">Semester IV</option>
-                  <option value="V">Semester V</option>
-                  <option value="VI">Semester VI</option>
-                  <option value="VII">Semester VII</option>
-                  <option value="VIII">Semester VIII</option>
+                <span class="text-xs font-bold">→</span>
+                <select id="promoToSem" class="px-3 py-2 rounded-xl border text-xs font-bold">
+                  <option value="III">To Sem III</option>
+                  <option value="V">To Sem V</option>
+                  <option value="VII">To Sem VII</option>
                   <option value="Graduated">Graduated (Alumni)</option>
                 </select>
+                <button onclick="promoteSemesterBatch()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Promote</button>
               </div>
             </div>
-            <button onclick="promoteSemesterBatch()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl text-xs">
-              Promote Entire Batch Now
-            </button>
+
+            <div class="pt-4 border-t border-slate-100 space-y-2">
+              <h4 class="font-extrabold text-red-700 text-xs uppercase tracking-wider">Master Database Restore</h4>
+              <p class="text-[11px] text-slate-500">Re-upload the original 75 students and 48 baseline dates if the Google Sheet was ever cleared.</p>
+              <button id="syncCloudBtn" onclick="syncSeedDataToCloud()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Reset & Sync 75 Master Students
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- SUBTAB 5: COMPLETE SYSTEM SOURCE CODE (BACKEND APPS SCRIPT + FRONTEND GITHUB/VERCEL) -->
-        <div id="cp-code" class="hidden space-y-5">
-          <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl flex items-start gap-3">
-            <i class="fa-solid fa-shield-halved text-amber-700 text-lg mt-0.5"></i>
-            <div class="text-xs text-amber-950 space-y-1">
-              <div class="font-extrabold text-sm">Executive Code Vault — APDC BBA Portal (v16)</div>
-              <p>This section stores the complete source code of the entire portal for <strong>Sir Faisal</strong> and the <strong>Student Body President</strong> so the department always retains full ownership, backup, and handover capability.</p>
+        <!-- CP 5: Source Code Vault -->
+        <div id="cp-code" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h4 class="font-extrabold text-slate-900 text-sm">Google Apps Script Backend (Code.gs v17)</h4>
+            <p class="text-xs text-slate-500">Complete server-side Apps Script with CacheService acceleration & atomic locking.</p>
+            <div class="flex gap-2">
+              <button onclick="copySystemSourceCode('backend')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Copy Code.gs</button>
+              <button onclick="downloadSystemSourceCode('backend')" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">Download .gs</button>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- CARD A: GOOGLE APPS SCRIPT BACKEND CODE (Code.gs) -->
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-1 bg-emerald-100 text-emerald-900 rounded-full text-[11px] font-extrabold uppercase">1. Backend Engine (Google Apps Script)</span>
-                  <span class="font-mono text-xs font-bold text-slate-500">Code.gs</span>
-                </div>
-                <h4 class="font-extrabold text-slate-900 text-base">Google Sheets & Drive Server Code (`Code.gs`)</h4>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                  <strong>What this file does:</strong> Runs inside Google Apps Script attached to the Master Google Sheet. It handles all database reads/writes (`Users_DB`, `Students`, `Attendance_DB`, `Leaves_DB`, `Files_DB`, `Settings_DB`), enforces the 2-leaves-per-month limit, and saves uploaded attachments to Google Drive.
-                </p>
-                <div class="p-3 bg-slate-900 text-emerald-300 font-mono text-[11px] rounded-xl overflow-x-auto max-h-48">
-                  <pre id="appsScriptCodePreview">// APDC BBA PORTAL - HIGH-SPEED ENGINE v16 (Code.gs)
-// Connected to Google Sheets & Google Drive (APDC_BBA_Department_Files)
-// Actions: GET_ALL, SAVE_ATTENDANCE, SAVE_STUDENT, SUBMIT_LEAVE, DECIDE_LEAVE, REVOKE_LEAVE, UPLOAD_FILE...</pre>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 pt-2">
-                <button type="button" onclick="copySystemSourceCode('backend')" class="py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-copy"></i> Copy Code.gs
-                </button>
-                <button type="button" onclick="downloadSystemSourceCode('backend')" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-download"></i> Download Code.gs
-                </button>
-              </div>
-            </div>
-
-            <!-- CARD B: GITHUB / VERCEL FRONTEND CODE (index.html) -->
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="px-2.5 py-1 bg-sky-100 text-sky-900 rounded-full text-[11px] font-extrabold uppercase">2. Frontend Web Portal (GitHub & Vercel)</span>
-                  <span class="font-mono text-xs font-bold text-slate-500">index.html</span>
-                </div>
-                <h4 class="font-extrabold text-slate-900 text-base">Web Interface & Portal UI Code (`index.html`)</h4>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                  <strong>What this file does:</strong> Hosted on GitHub and deployed via Vercel. Contains the entire visual interface, role-based dashboards (Sir Faisal, President, Sir Samiullah, Council, CRs), student leave application & status tracker, attendance register, and Red Zone calculator.
-                </p>
-                <div class="p-3 bg-slate-900 text-sky-300 font-mono text-[11px] rounded-xl overflow-x-auto max-h-48">
-                  <pre>&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-&lt;!-- APDC BBA Attendance &amp; Management Portal v16 --&gt;
-&lt;!-- Connected to Apps Script Web App URL + Tailwind CSS + Offline Cache --&gt;</pre>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 pt-2">
-                <button type="button" onclick="copySystemSourceCode('frontend')" class="py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-copy"></i> Copy index.html
-                </button>
-                <button type="button" onclick="downloadSystemSourceCode('frontend')" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-download"></i> Download index.html
-                </button>
-              </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+            <h4 class="font-extrabold text-slate-900 text-sm">Frontend Portal Code (index.html v17)</h4>
+            <p class="text-xs text-slate-500">Complete responsive portal code hosted on GitHub Pages / Vercel.</p>
+            <div class="flex gap-2">
+              <button onclick="copySystemSourceCode('frontend')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Copy index.html</button>
+              <button onclick="downloadSystemSourceCode('frontend')" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">Download .html</button>
             </div>
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v16 ================= -->
+  <!-- ===================== 3. APPLICATION JAVASCRIPT ENGINE (v17 TURBO) ===================== -->
   <script>
-    // DEPLOYED v16 GOOGLE APPS SCRIPT WEB APP URL:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4MZfDb74vxkVzZv5U2fY7EhRFuuin-FFDCEBFVP1zIPPk3BaR_xxa87Bveq1bUjZdYg/exec";
+    // CONNECTED LIVE GOOGLE APPS SCRIPT SERVER (v17 TURBO)
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwy7AcchoPWlLLiTWtpk3enVDaQpCKkYrEsvLml7dLtYDvQ06iAWTCcPTQv7dmQmOoItQ/exec";
 
-    // COMPLETE BACKEND CODE.GS ARCHIVE FOR EXECUTIVE COPY / DOWNLOAD
-    const BACKEND_APPS_SCRIPT_SOURCE = `// ============================================================================
-// APDC BBA PORTAL - HIGH-SPEED ENGINE v16 (Code.gs)
-// Features:
-// - 100% Preserves All Existing Sheets & Data (Users_DB, Students, Attendance_DB, Leaves_DB, Files_DB, Settings_DB)
-// - Enforces Max 2 APPROVED Leaves per Calendar Month per Student (Rejected/Revoked do not count)
-// - Authoritative StudentID -> StudentName Resolution on Leave Submit
-// - Fixes DD/MM vs MM/DD Date Swap Bug & Supports REVOKE_LEAVE
-// ============================================================================
-
-const SHEET_NAMES = {
-  USERS: 'Users_DB',
-  STUDENTS: 'Students',
-  ATTENDANCE: 'Attendance_DB',
-  LEAVES: 'Leaves_DB',
-  FILES: 'Files_DB',
-  SETTINGS: 'Settings_DB'
-};
-
-const DRIVE_MAIN_FOLDER = 'APDC_BBA_Department_Files';
-
-const SCHEMAS = {
-  [SHEET_NAMES.USERS]: ['UserID', 'Username', 'Password', 'FullName', 'Role', 'AssignedSemester', 'UpdatedAt'],
-  [SHEET_NAMES.STUDENTS]: ['StudentID', 'SNo', 'GRNO', 'SeatNo', 'EnrolmentNo', 'Name', 'FatherName', 'Gender', 'Semester', 'Status'],
-  [SHEET_NAMES.ATTENDANCE]: ['Date', 'Semester', 'StudentID', 'Status', 'MarkedBy'],
-  [SHEET_NAMES.LEAVES]: ['LeaveID', 'StudentID', 'StudentName', 'Semester', 'StartDate', 'EndDate', 'Reason', 'AttachmentUrl', 'Status', 'Remarks', 'ActionBy', 'SubmittedAt'],
-  [SHEET_NAMES.FILES]: ['FileID', 'FileName', 'Category', 'Description', 'ViewUrl', 'DownloadUrl', 'DriveId', 'UploadedBy', 'UploadedAt'],
-  [SHEET_NAMES.SETTINGS]: ['Key', 'Value']
-};
-
-function normalizeSem(sem) {
-  const s = String(sem || '').trim().toUpperCase().replace(/^SEMESTER\\s+/i, '').replace(/^SEM\\s+/i, '');
-  const map = { '1': 'I', '2': 'II', '3': 'III', '4': 'IV', '5': 'V', '6': 'VI', '7': 'VII', '8': 'VIII' };
-  return map[s] || s;
-}
-
-function getNowDateTimeStr() {
-  return Utilities.formatDate(new Date(), 'Asia/Karachi', 'yyyy-MM-dd hh:mm a');
-}
-
-function hasExecutiveOrFacultyAuthority(role) {
-  const r = String(role || '').trim();
-  return (r === 'Sir Faisal' || r === 'President' || r === 'Faculty' || r === 'Sir Samiullah' || r === 'BBA Faculty');
-}
-
-function ensureSchemas(ss) {
-  for (let name in SCHEMAS) {
-    let sheet = ss.getSheetByName(name);
-    const expected = SCHEMAS[name];
-    if (!sheet) {
-      sheet = ss.insertSheet(name);
-      sheet.appendRow(expected);
-    } else if (sheet.getLastRow() === 0) {
-      sheet.appendRow(expected);
-    } else {
-      const firstRow = sheet.getRange(1, 1, 1, expected.length).getValues()[0];
-      if (String(firstRow[0]) !== String(expected[0]) || String(firstRow[expected.length - 1]) !== String(expected[expected.length - 1])) {
-        sheet.getRange(1, 1, 1, expected.length).setValues([expected]);
-      }
-    }
-  }
-  ensureFacultyNameSirSamiullah(ss);
-}
-
-function ensureFacultyNameSirSamiullah(ss) {
-  const userSheet = ss.getSheetByName(SHEET_NAMES.USERS);
-  if (!userSheet || userSheet.getLastRow() <= 1) return;
-  const data = userSheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    const role = String(data[i][4] || '').trim();
-    const fullName = String(data[i][3] || '').trim();
-    if (role === 'Faculty' && (fullName === 'BBA Faculty' || fullName === 'Faculty' || fullName === '')) {
-      userSheet.getRange(i + 1, 4).setValue('Sir Samiullah');
-    }
-  }
-}
-
-function countApprovedLeavesInMonth(leavesSheet, studentId, studentName, semester, targetYearMonth, excludeLeaveId) {
-  if (!leavesSheet || leavesSheet.getLastRow() <= 1) return 0;
-  const data = leavesSheet.getDataRange().getValues();
-  const cleanStuId = String(studentId || '').trim();
-  const cleanStuName = String(studentName || '').trim().toLowerCase();
-  const cleanSem = normalizeSem(semester);
-  const cleanExclude = String(excludeLeaveId || '').trim();
-  let count = 0;
-
-  for (let i = 1; i < data.length; i++) {
-    const rowLeaveId = String(data[i][0] || '').trim();
-    if (cleanExclude && rowLeaveId === cleanExclude) continue;
-    if (String(data[i][8] || '').trim() !== 'Approved') continue;
-
-    const rowStuId = String(data[i][1] || '').trim();
-    const rowStuName = String(data[i][2] || '').trim().toLowerCase();
-    const rowSem = normalizeSem(data[i][3]);
-
-    const sameStudent = (cleanStuId && rowStuId === cleanStuId) ||
-                        (cleanStuName && rowStuName === cleanStuName && rowSem === cleanSem);
-    if (!sameStudent) continue;
-
-    const rowStart = formatDateStr(data[i][4]);
-    const rowEnd = formatDateStr(data[i][5] || data[i][4]);
-    if (rowStart.slice(0, 7) === targetYearMonth || rowEnd.slice(0, 7) === targetYearMonth) count++;
-  }
-  return count;
-}
-
-function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  ensureSchemas(ss);
-  if (e && e.parameter && e.parameter.ping === '1') {
-    return jsonResponse({ success: true, status: 'ONLINE', timestamp: getNowDateTimeStr() });
-  }
-  return getAllPortalData(ss);
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(25000);
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    ensureSchemas(ss);
-    const payload = JSON.parse(e.postData.contents);
-    const action = payload.action;
-
-    if (action === 'PING') return jsonResponse({ success: true, status: 'ONLINE', timestamp: getNowDateTimeStr() });
-    if (action === 'GET_ALL') return getAllPortalData(ss);
-
-    if (action === 'SAVE_ATTENDANCE') {
-      const dateStr = formatDateStr(payload.date);
-      const semester = normalizeSem(payload.semester);
-      const records = payload.records || [];
-      const markedBy = String(payload.markedBy || 'Portal').trim();
-      const userRole = String(payload.userRole || '').trim();
-      const canOverrideAttendance = hasExecutiveOrFacultyAuthority(userRole);
-
-      const lockKey = 'locked_' + semester + '_' + dateStr;
-      const lockedByKey = 'lockedBy_' + semester + '_' + dateStr;
-      const currentSettings = getSettingsObject(ss.getSheetByName(SHEET_NAMES.SETTINGS));
-
-      if (!canOverrideAttendance && String(currentSettings[lockKey]) === 'true') {
-        const whoLocked = currentSettings[lockedByKey] || 'CR / Sir Samiullah';
-        return jsonResponse({ success: false, alreadyLocked: true, lockedBy: whoLocked, error: 'Attendance for Semester ' + semester + ' on ' + dateStr + ' has already been marked and locked by ' + whoLocked + '.' });
-      }
-
-      const sheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
-      const lastRow = sheet.getLastRow();
-      const existingRowMap = {};
-      if (lastRow > 1) {
-        const vals = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
-        for (let i = 0; i < vals.length; i++) {
-          if (formatDateStr(vals[i][0]) === dateStr && normalizeSem(vals[i][1]) === semester) {
-            existingRowMap[String(vals[i][2]).trim()] = i + 2;
-          }
-        }
-      }
-
-      const rowsToAppend = [];
-      records.forEach(r => {
-        const sid = String(r.studentId).trim();
-        const st = String(r.status || 'P').trim();
-        const existingRowIdx = existingRowMap[sid];
-        if (existingRowIdx) sheet.getRange(existingRowIdx, 2, 1, 4).setValues([[semester, sid, st, markedBy]]);
-        else rowsToAppend.push([dateStr, semester, sid, st, markedBy]);
-      });
-      if (rowsToAppend.length > 0) sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAppend.length, 5).setValues(rowsToAppend);
-
-      const stamp = markedBy + ' (' + getNowDateTimeStr() + ')';
-      setSettingKeyValue(ss, lockKey, 'true');
-      setSettingKeyValue(ss, lockedByKey, stamp);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true, savedCount: records.length, date: dateStr, semester: semester, lockedBy: stamp });
-    }
-
-    if (action === 'SAVE_STUDENT') {
-      const s = payload.student;
-      const sheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
-      const data = sheet.getDataRange().getValues();
-      const cleanName = String(s.Name || '').trim().toLowerCase();
-      const cleanFather = String(s.FatherName || '').trim().toLowerCase();
-      const cleanSem = normalizeSem(s.Semester || 'II');
-      let foundRow = -1, finalStudentId = s.StudentID;
-
-      for (let i = 1; i < data.length; i++) {
-        const rowId = String(data[i][0]).trim();
-        if (rowId === String(s.StudentID).trim() || (cleanName && String(data[i][5]).trim().toLowerCase() === cleanName && String(data[i][6]).trim().toLowerCase() === cleanFather && normalizeSem(data[i][8]) === cleanSem)) {
-          foundRow = i + 1;
-          finalStudentId = rowId;
-          break;
-        }
-      }
-      const sno = foundRow > 0 ? (data[foundRow - 1][1] || (foundRow - 1)) : data.length;
-      const rowVals = [finalStudentId, sno, String(s.GRNO || '').trim(), String(s.SeatNo || '').trim(), String(s.EnrolmentNo || '').trim(), String(s.Name || '').trim(), String(s.FatherName || '').trim(), String(s.Gender || 'M').trim(), cleanSem, String(s.Status || 'Active').trim()];
-      if (foundRow > 0) sheet.getRange(foundRow, 1, 1, 10).setValues([rowVals]);
-      else sheet.appendRow(rowVals);
-      deduplicateStudentsSheet(sheet);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true, studentId: finalStudentId });
-    }
-
-    if (action === 'DELETE_STUDENT') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
-      const data = sheet.getDataRange().getValues();
-      const targetId = String(payload.studentId || '').trim();
-      for (let i = data.length - 1; i >= 1; i--) if (String(data[i][0]).trim() === targetId) sheet.deleteRow(i + 1);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'DEDUPLICATE_STUDENTS') {
-      const removed = deduplicateStudentsSheet(ss.getSheetByName(SHEET_NAMES.STUDENTS));
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true, removedCount: removed });
-    }
-
-    if (action === 'SUBMIT_LEAVE') {
-      const lv = payload.leave;
-      const cleanStart = formatDateStr(lv.StartDate);
-      const cleanEnd = formatDateStr(lv.EndDate || lv.StartDate);
-      let resolvedStuId = String(lv.StudentID || '').trim();
-      let resolvedStuName = String(lv.StudentName || '').trim();
-      let resolvedSem = normalizeSem(lv.Semester);
-
-      const stuSheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
-      if (stuSheet && stuSheet.getLastRow() > 1 && resolvedStuId) {
-        const stuData = stuSheet.getDataRange().getValues();
-        for (let i = 1; i < stuData.length; i++) {
-          if (String(stuData[i][0]).trim() === resolvedStuId) {
-            resolvedStuName = String(stuData[i][5] || resolvedStuName).trim();
-            resolvedSem = normalizeSem(stuData[i][8] || resolvedSem);
-            break;
-          }
-        }
-      }
-
-      const sheet = ss.getSheetByName(SHEET_NAMES.LEAVES);
-      const startMonth = cleanStart.slice(0, 7);
-      const endMonth = cleanEnd.slice(0, 7);
-      const startMonthApproved = countApprovedLeavesInMonth(sheet, resolvedStuId, resolvedStuName, resolvedSem, startMonth, '');
-      const endMonthApproved = (endMonth !== startMonth) ? countApprovedLeavesInMonth(sheet, resolvedStuId, resolvedStuName, resolvedSem, endMonth, '') : startMonthApproved;
-
-      if (startMonthApproved >= 2 || endMonthApproved >= 2) {
-        return jsonResponse({ success: false, limitExceeded: true, error: 'Leave cannot be submitted: You have already reached the maximum limit of 2 approved leaves for this month. Please communicate directly with your CR or the Student Council.' });
-      }
-
-      let attachmentUrl = lv.AttachmentUrl || '';
-      if (lv.base64Data && lv.fileName) {
-        try {
-          const mainFolder = getOrCreateFolder(DRIVE_MAIN_FOLDER);
-          const attFolder = getOrCreateSubFolder(mainFolder, 'Leave_Attachments');
-          const driveFile = attFolder.createFile(Utilities.newBlob(Utilities.base64Decode(lv.base64Data), lv.mimeType || 'image/jpeg', lv.LeaveID + '_' + lv.fileName));
-          driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-          attachmentUrl = 'https://drive.google.com/file/d/' + driveFile.getId() + '/view';
-        } catch (fileErr) { attachmentUrl = ''; }
-      }
-
-      const submittedTimestamp = lv.SubmittedAt && String(lv.SubmittedAt).includes(':') ? String(lv.SubmittedAt).trim() : getNowDateTimeStr();
-      const data = sheet.getDataRange().getValues();
-      let exists = false;
-      for (let i = 1; i < data.length; i++) if (String(data[i][0]).trim() === String(lv.LeaveID).trim()) { exists = true; break; }
-      if (!exists) {
-        sheet.appendRow([String(lv.LeaveID).trim(), resolvedStuId, resolvedStuName, resolvedSem, cleanStart, cleanEnd, String(lv.Reason || '').trim(), attachmentUrl, 'Pending', '', '', submittedTimestamp]);
-      }
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true, leaveId: lv.LeaveID, studentName: resolvedStuName, semester: resolvedSem, startDate: cleanStart, endDate: cleanEnd, attachmentUrl: attachmentUrl, submittedAt: submittedTimestamp });
-    }
-
-    if (action === 'DECIDE_LEAVE' || action === 'REVOKE_LEAVE') {
-      const leaveId = String(payload.leaveId || '').trim();
-      const status = action === 'REVOKE_LEAVE' ? 'Revoked' : String(payload.status || 'Approved').trim();
-      const remarks = String(payload.remarks || (action === 'REVOKE_LEAVE' ? 'Approved leave revoked' : '')).trim();
-      const actionBy = String(payload.actionBy || 'Admin').trim();
-      const userRole = String(payload.userRole || '').trim();
-      const fullLeaveObj = payload.fullLeaveObj || null;
-
-      if (userRole && !hasExecutiveOrFacultyAuthority(userRole)) {
-        return jsonResponse({ success: false, error: 'Access Denied: Only HOD (Sir Faisal), President, and Sir Samiullah are authorized to approve, decline, or revoke leaves.' });
-      }
-
-      const sheet = ss.getSheetByName(SHEET_NAMES.LEAVES);
-      const data = sheet.getDataRange().getValues();
-      let foundRowIdx = -1, rowStartDate = '', rowEndDate = '', rowStudentId = String(payload.studentId || '').trim(), rowStudentName = fullLeaveObj ? String(fullLeaveObj.StudentName || '').trim() : '', rowSem = normalizeSem(payload.semester || '');
-
-      for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim() === leaveId) {
-          foundRowIdx = i + 1;
-          rowStudentId = rowStudentId || String(data[i][1]).trim();
-          rowStudentName = rowStudentName || String(data[i][2]).trim();
-          rowSem = rowSem || normalizeSem(data[i][3]);
-          rowStartDate = formatDateStr(data[i][4]);
-          rowEndDate = formatDateStr(data[i][5]);
-          break;
-        }
-      }
-
-      if (foundRowIdx === -1 && fullLeaveObj) {
-        rowStartDate = formatDateStr(fullLeaveObj.StartDate);
-        rowEndDate = formatDateStr(fullLeaveObj.EndDate || fullLeaveObj.StartDate);
-        rowStudentId = rowStudentId || String(fullLeaveObj.StudentID || '').trim();
-        rowStudentName = rowStudentName || String(fullLeaveObj.StudentName || '').trim();
-        rowSem = rowSem || normalizeSem(fullLeaveObj.Semester);
-      }
-
-      if (status === 'Approved' && rowStartDate) {
-        const sMonth = rowStartDate.slice(0, 7);
-        const eMonth = (rowEndDate || rowStartDate).slice(0, 7);
-        const sCount = countApprovedLeavesInMonth(sheet, rowStudentId, rowStudentName, rowSem, sMonth, leaveId);
-        const eCount = (eMonth !== sMonth) ? countApprovedLeavesInMonth(sheet, rowStudentId, rowStudentName, rowSem, eMonth, leaveId) : sCount;
-        if (sCount >= 2 || eCount >= 2) {
-          return jsonResponse({ success: false, limitExceeded: true, error: 'Cannot approve: ' + (rowStudentName || 'This student') + ' already has 2 approved leaves in this calendar month.' });
-        }
-      }
-
-      if (foundRowIdx > 0) {
-        sheet.getRange(foundRowIdx, 5, 1, 2).setValues([[rowStartDate, rowEndDate]]);
-        sheet.getRange(foundRowIdx, 9, 1, 3).setValues([[status, remarks, actionBy]]);
-      } else if (fullLeaveObj) {
-        const subAt = fullLeaveObj.SubmittedAt && String(fullLeaveObj.SubmittedAt).includes(':') ? String(fullLeaveObj.SubmittedAt) : getNowDateTimeStr();
-        sheet.appendRow([fullLeaveObj.LeaveID, rowStudentId, rowStudentName, rowSem, rowStartDate, rowEndDate, fullLeaveObj.Reason || '', fullLeaveObj.AttachmentUrl || '', status, remarks, actionBy, subAt]);
-      }
-
-      removeLeaveAttendanceEntries(ss, leaveId, rowStudentId, rowStartDate, rowEndDate);
-
-      if (status === 'Approved' && rowStudentId) {
-        const safeDatesList = buildSafeDateRange(rowStartDate, rowEndDate, payload.datesList);
-        const attSheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
-        const attLastRow = attSheet.getLastRow();
-        const existingDates = new Set();
-        if (attLastRow > 1) {
-          const attData = attSheet.getRange(2, 1, attLastRow - 1, 5).getValues();
-          for (let i = 0; i < attData.length; i++) {
-            if (String(attData[i][2]).trim() === String(rowStudentId).trim()) {
-              const rDate = formatDateStr(attData[i][0]);
-              if (safeDatesList.indexOf(rDate) !== -1) {
-                attSheet.getRange(i + 2, 4, 1, 2).setValues([['L', 'Approved Leave (' + leaveId + ')']]);
-                existingDates.add(rDate);
-              }
-            }
-          }
-        }
-        const newLeaveRows = [];
-        safeDatesList.forEach(d => { if (!existingDates.has(d)) newLeaveRows.push([d, rowSem, rowStudentId, 'L', 'Approved Leave (' + leaveId + ')']); });
-        if (newLeaveRows.length > 0) attSheet.getRange(attSheet.getLastRow() + 1, 1, newLeaveRows.length, 5).setValues(newLeaveRows);
-      }
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true, leaveId: leaveId, status: status });
-    }
-
-    if (action === 'DELETE_LEAVE') {
-      if (payload.userRole && !hasExecutiveOrFacultyAuthority(payload.userRole)) return jsonResponse({ success: false, error: 'Access Denied' });
-      const sheet = ss.getSheetByName(SHEET_NAMES.LEAVES);
-      const data = sheet.getDataRange().getValues();
-      const idSet = new Set((payload.leaveIds || [payload.leaveId]).map(x => String(x).trim()));
-      for (let i = data.length - 1; i >= 1; i--) {
-        const lid = String(data[i][0]).trim();
-        if (idSet.has(lid)) {
-          removeLeaveAttendanceEntries(ss, lid, String(data[i][1]).trim(), formatDateStr(data[i][4]), formatDateStr(data[i][5]));
-          sheet.deleteRow(i + 1);
-        }
-      }
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'SAVE_USER') {
-      const u = payload.user;
-      const sheet = ss.getSheetByName(SHEET_NAMES.USERS);
-      const data = sheet.getDataRange().getValues();
-      let foundRow = -1;
-      for (let i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim() === String(u.UserID).trim() || String(data[i][1]).trim().toLowerCase() === String(u.Username).trim().toLowerCase()) { foundRow = i + 1; break; }
-      }
-      const assignedSem = u.AssignedSemester === 'ALL' ? 'ALL' : normalizeSem(u.AssignedSemester);
-      const fullName = (u.Role === 'Faculty' && (!u.FullName || u.FullName === 'BBA Faculty')) ? 'Sir Samiullah' : u.FullName;
-      const rowVals = [u.UserID, u.Username, u.Password, fullName, u.Role, assignedSem || 'ALL', getNowDateTimeStr()];
-      if (foundRow > 0) sheet.getRange(foundRow, 1, 1, 7).setValues([rowVals]);
-      else sheet.appendRow(rowVals);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'DELETE_USER') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.USERS);
-      const data = sheet.getDataRange().getValues();
-      for (let i = data.length - 1; i >= 1; i--) if (String(data[i][0]).trim() === String(payload.userId).trim()) sheet.deleteRow(i + 1);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'UPLOAD_FILE') {
-      const { fileName, mimeType, base64Data, category, description, uploadedBy } = payload;
-      const catFolder = getOrCreateSubFolder(getOrCreateFolder(DRIVE_MAIN_FOLDER), category || 'General');
-      const driveFile = catFolder.createFile(Utilities.newBlob(Utilities.base64Decode(base64Data), mimeType || 'application/octet-stream', fileName));
-      driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      const fileId = 'FILE-' + new Date().getTime();
-      const driveId = driveFile.getId();
-      const viewUrl = 'https://drive.google.com/file/d/' + driveId + '/view';
-      const downloadUrl = 'https://drive.google.com/uc?export=download&id=' + driveId;
-      ss.getSheetByName(SHEET_NAMES.FILES).appendRow([fileId, fileName, category, description || '', viewUrl, downloadUrl, driveId, uploadedBy, formatDateStr(new Date())]);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true, fileId, viewUrl, downloadUrl });
-    }
-
-    if (action === 'DELETE_FILE') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.FILES);
-      const data = sheet.getDataRange().getValues();
-      for (let i = data.length - 1; i >= 1; i--) {
-        if (String(data[i][0]).trim() === String(payload.fileId).trim()) {
-          try { DriveApp.getFileById(data[i][6]).setTrashed(true); } catch (err) {}
-          sheet.deleteRow(i + 1);
-          break;
-        }
-      }
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'SAVE_SETTINGS') {
-      const settingsObj = payload.settings || {};
-      Object.keys(settingsObj).forEach(k => setSettingKeyValue(ss, k, String(settingsObj[k])));
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'PROMOTE_SEMESTER') {
-      const fromSem = normalizeSem(payload.fromSem);
-      const toSem = payload.toSem === 'Graduated' ? 'Graduated' : normalizeSem(payload.toSem);
-      const sheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
-      const data = sheet.getDataRange().getValues();
-      for (let i = 1; i < data.length; i++) {
-        if (normalizeSem(data[i][8]) === fromSem) {
-          sheet.getRange(i + 1, 9).setValue(toSem);
-          if (toSem === 'Graduated') sheet.getRange(i + 1, 10).setValue('Alumni');
-        }
-      }
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-
-    if (action === 'SEED_MASTER_DATA') {
-      const stuSheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
-      stuSheet.clearContents();
-      stuSheet.appendRow(SCHEMAS[SHEET_NAMES.STUDENTS]);
-      const stuRows = payload.students.map(s => [s.id, s.sno, s.gr || '', s.seat || '', s.enr || '', s.name, s.fname || '', s.gen || '', normalizeSem(s.sem), 'Active']);
-      if (stuRows.length > 0) stuSheet.getRange(2, 1, stuRows.length, 10).setValues(stuRows);
-
-      const attSheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
-      attSheet.clearContents();
-      attSheet.appendRow(SCHEMAS[SHEET_NAMES.ATTENDANCE]);
-      const dates = payload.dates, attRows = [];
-      payload.students.forEach(s => {
-        const cleanS = normalizeSem(s.sem);
-        for (let i = 0; i < dates.length; i++) {
-          const code = s.att[i];
-          if (code && code !== '-') attRows.push([dates[i], cleanS, s.id, (code === 'N') ? 'NC' : code, 'System Import']);
-        }
-      });
-      if (attRows.length > 0) attSheet.getRange(2, 1, attRows.length, 5).setValues(attRows);
-      SpreadsheetApp.flush();
-      return jsonResponse({ success: true });
-    }
-    return jsonResponse({ success: false, error: 'Unknown action: ' + action });
-  } catch (err) {
-    return jsonResponse({ success: false, error: err.toString() });
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function removeLeaveAttendanceEntries(ss, leaveId, studentId, startDateStr, endDateStr) {
-  const attSheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
-  if (!attSheet || attSheet.getLastRow() <= 1) return;
-  const data = attSheet.getDataRange().getValues();
-  const tag = 'Approved Leave (' + String(leaveId).trim() + ')';
-  const dateSet = new Set(buildSafeDateRange(startDateStr, endDateStr, []));
-  for (let i = data.length - 1; i >= 1; i--) {
-    const rDate = formatDateStr(data[i][0]), rStu = String(data[i][2]).trim(), rStatus = String(data[i][3]).trim(), rMarkedBy = String(data[i][4]).trim();
-    if ((leaveId && rMarkedBy.indexOf(tag) !== -1) || (studentId && rStu === String(studentId).trim() && rStatus === 'L' && rMarkedBy.indexOf('Approved Leave') !== -1 && dateSet.has(rDate))) {
-      attSheet.deleteRow(i + 1);
-    }
-  }
-}
-
-function formatDateStr(d) {
-  if (!d) return '';
-  if (Object.prototype.toString.call(d) === '[object Date]') return isNaN(d.getTime()) ? '' : Utilities.formatDate(d, 'Asia/Karachi', 'yyyy-MM-dd');
-  const s = String(d).trim();
-  const ymd = s.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})/);
-  if (ymd) return ymd[1] + '-' + ('0' + ymd[2]).slice(-2) + '-' + ('0' + ymd[3]).slice(-2);
-  const dmy = s.match(/^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})/);
-  if (dmy) {
-    const p1 = parseInt(dmy[1], 10), p2 = parseInt(dmy[2], 10);
-    return dmy[3] + '-' + ('0' + (p2 > 12 ? p1 : p2)).slice(-2) + '-' + ('0' + (p2 > 12 ? p2 : p1)).slice(-2);
-  }
-  const dt = new Date(s);
-  return isNaN(dt.getTime()) ? s : Utilities.formatDate(dt, 'Asia/Karachi', 'yyyy-MM-dd');
-}
-
-function buildSafeDateRange(startStr, endStr, fallbackList) {
-  const sClean = formatDateStr(startStr), eClean = formatDateStr(endStr || startStr);
-  const sMatch = sClean.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/), eMatch = eClean.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
-  if (sMatch && eMatch) {
-    const sUtc = Date.UTC(parseInt(sMatch[1], 10), parseInt(sMatch[2], 10) - 1, parseInt(sMatch[3], 10));
-    const eUtc = Date.UTC(parseInt(eMatch[1], 10), parseInt(eMatch[2], 10) - 1, parseInt(eMatch[3], 10));
-    const diffDays = Math.round((eUtc - sUtc) / 86400000);
-    if (diffDays >= 0 && diffDays <= 14) {
-      const out = [];
-      for (let d = 0; d <= diffDays; d++) {
-        const cur = new Date(sUtc + d * 86400000);
-        out.push(cur.getUTCFullYear() + '-' + ('0' + (cur.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + cur.getUTCDate()).slice(-2));
-      }
-      return out;
-    }
-  }
-  if (Array.isArray(fallbackList) && fallbackList.length > 0 && fallbackList.length <= 15) return fallbackList.map(x => formatDateStr(x)).filter(Boolean);
-  return sClean ? [sClean] : [];
-}
-
-function deduplicateStudentsSheet(sheet) {
-  if (!sheet || sheet.getLastRow() <= 2) return 0;
-  const data = sheet.getDataRange().getValues();
-  const seen = new Set();
-  let removed = 0;
-  for (let i = 1; i < data.length; i++) {
-    const normSem = normalizeSem(data[i][8]);
-    if (String(data[i][8]) !== normSem) sheet.getRange(i + 1 - removed, 9).setValue(normSem);
-    const key = [String(data[i][5] || '').trim().toLowerCase(), String(data[i][6] || '').trim().toLowerCase(), normSem].join('|');
-    if (seen.has(key)) { sheet.deleteRow(i + 1 - removed); removed++; }
-    else seen.add(key);
-  }
-  return removed;
-}
-
-function setSettingKeyValue(ss, key, val) {
-  const sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
-  const data = sheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) if (String(data[i][0]) === String(key)) { sheet.getRange(i + 1, 2).setValue(String(val)); return; }
-  sheet.appendRow([String(key), String(val)]);
-}
-
-function getAllPortalData(ss) {
-  const stuSheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
-  deduplicateStudentsSheet(stuSheet);
-  return jsonResponse({
-    success: true, serverTime: getNowDateTimeStr(),
-    users: sheetToObjects(ss.getSheetByName(SHEET_NAMES.USERS)),
-    students: sheetToObjects(stuSheet),
-    attendance: sheetToObjects(ss.getSheetByName(SHEET_NAMES.ATTENDANCE)),
-    leaves: sheetToObjects(ss.getSheetByName(SHEET_NAMES.LEAVES)),
-    files: sheetToObjects(ss.getSheetByName(SHEET_NAMES.FILES)),
-    settings: getSettingsObject(ss.getSheetByName(SHEET_NAMES.SETTINGS))
-  });
-}
-
-function sheetToObjects(sheet) {
-  if (!sheet || sheet.getLastRow() <= 1) return [];
-  const data = sheet.getDataRange().getValues(), headers = data[0], rows = [];
-  for (let i = 1; i < data.length; i++) {
-    if (!data[i][0] && !data[i][2]) continue;
-    let obj = {};
-    for (let j = 0; j < headers.length; j++) {
-      let val = data[i][j], h = headers[j];
-      if ((h === 'Date' || h === 'StartDate' || h === 'EndDate') && val) val = formatDateStr(val);
-      else if (h === 'SubmittedAt' && val) val = formatDateTimePreserve(val);
-      else if (h === 'Semester' && val) val = normalizeSem(val);
-      obj[h] = val;
-    }
-    if (obj.LeaveID && !obj.Status) obj.Status = 'Pending';
-    rows.push(obj);
-  }
-  return rows;
-}
-
-function getSettingsObject(sheet) {
-  const obj = {};
-  if (!sheet || sheet.getLastRow() <= 1) return obj;
-  const data = sheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) if (data[i][0]) obj[data[i][0]] = data[i][1];
-  return obj;
-}
-
-function formatDateTimePreserve(d) {
-  if (!d) return '';
-  if (typeof d === 'string' && (d.includes('AM') || d.includes('PM') || d.includes(':'))) return d.trim();
-  const dt = new Date(d);
-  return isNaN(dt.getTime()) ? String(d) : Utilities.formatDate(dt, 'Asia/Karachi', 'yyyy-MM-dd hh:mm a');
-}
-
-function getOrCreateFolder(folderName) {
-  const iter = DriveApp.getFoldersByName(folderName);
-  return iter.hasNext() ? iter.next() : DriveApp.createFolder(folderName);
-}
-
-function getOrCreateSubFolder(parent, subName) {
-  const iter = parent.getFoldersByName(subName);
-  return iter.hasNext() ? iter.next() : parent.createFolder(subName);
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}`;
+    // EMBEDDED BACKEND SOURCE FOR SOURCE CODE VAULT
+    const BACKEND_APPS_SCRIPT_SOURCE = `// APDC BBA PORTAL - TURBO ENGINE v17 (Code.gs)
+// Active Deployment URL: ${SCRIPT_URL}
+// CacheService Enabled + Lightweight ?mode=public Endpoint + Lock-Free Reads`;
 
     // NORMALIZE SEMESTER ('6' -> 'VI', 'sem vi' -> 'VI', etc.)
     function normalizeSem(sem) {
@@ -1624,7 +794,7 @@ function jsonResponse(obj) {
       return map[s] || s;
     }
 
-    // STRICT DATE NORMALIZER (Prevents DD/MM/YYYY vs MM/DD/YYYY 10-Day Leave Bug)
+    // STRICT DATE NORMALIZER
     function normalizeDateStr(raw) {
       if (!raw) return '';
       const s = String(raw).trim();
@@ -1690,7 +860,6 @@ function jsonResponse(obj) {
     }
 
     // COUNT APPROVED LEAVES FOR A STUDENT IN A GIVEN CALENDAR MONTH (YYYY-MM)
-    // Only 'Approved' leaves count; 'Rejected' and 'Revoked' do NOT count.
     function getApprovedLeavesCountForMonth(studentId, studentName, semester, yearMonth, excludeLeaveId) {
       const cleanId = String(studentId || '').trim();
       const cleanName = String(studentName || '').trim().toLowerCase();
@@ -1724,13 +893,13 @@ function jsonResponse(obj) {
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 950;
+            const MAX_WIDTH = 900;
             const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.70);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
             resolve({
               base64: dataUrl.split(',')[1],
               dataUrl: dataUrl,
@@ -1845,6 +1014,7 @@ function jsonResponse(obj) {
     let STATE = {
       currentUser: null,
       isOnline: false,
+      lastFullSyncAt: 0,
       users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
       students: [],
       attendance: {},
@@ -1854,9 +1024,32 @@ function jsonResponse(obj) {
       settings: {
         redZoneThreshold: 75,
         academicSession: 'Fall 2026',
-        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v16 Active.'
+        announcement: 'Welcome to the Official APDC BBA Portal — Turbo v17 Active.'
       }
     };
+
+    // RESILIENT FETCH WITH AUTOMATIC RETRY & TIMEOUT PROTECTION
+    async function fetchWithRetry(url, options = {}, retries = 2, timeoutMs = 15000) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, {
+            ...options,
+            signal: controller.signal,
+            credentials: 'omit',
+            redirect: 'follow'
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } catch (err) {
+          clearTimeout(timer);
+          if (attempt === retries) throw err;
+          await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+        }
+      }
+    }
 
     function sanitizeFacultyDisplayNames(usersArr) {
       (usersArr || []).forEach(u => {
@@ -1883,7 +1076,7 @@ function jsonResponse(obj) {
         STATE.isOnline = true;
         if (pill) pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300';
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 status-dot-pulse';
-        if (text) text.textContent = 'Connected to Server';
+        if (text) text.textContent = 'Connected';
         if (loginPill) {
           loginPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300';
           loginPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 status-dot-pulse"></span> Connected to Server';
@@ -1896,16 +1089,39 @@ function jsonResponse(obj) {
         STATE.isOnline = false;
         if (pill) pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-red-50 text-red-700 border border-red-300';
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-600';
-        if (text) text.textContent = 'Offline';
+        if (text) text.textContent = 'Reconnecting...';
         if (loginPill) {
-          loginPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-300';
-          loginPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-600"></span> Not Connected to Server';
+          loginPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300';
+          loginPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 status-dot-pulse"></span> Reconnecting...';
         }
       }
     }
 
-    window.addEventListener('online', () => manualRefreshServer());
+    // AUTO-RECONNECT WHEN NETWORK RETURNS OR TAB BECOMES VISIBLE AGAIN
+    window.addEventListener('online', () => {
+      if (STATE.currentUser) manualRefreshServer(false);
+      else fetchPublicData();
+    });
     window.addEventListener('offline', () => setServerConnectionUI('OFFLINE'));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        pingServerHeartbeat();
+      }
+    });
+
+    async function pingServerHeartbeat() {
+      if (!navigator.onLine) {
+        setServerConnectionUI('OFFLINE');
+        return;
+      }
+      try {
+        const res = await fetchWithRetry(SCRIPT_URL + '?mode=ping&t=' + Date.now(), { method: 'GET', cache: 'no-store' }, 1, 8000);
+        if (res && res.success) {
+          setServerConnectionUI('CONNECTED');
+        }
+      } catch (e) {}
+    }
+    setInterval(pingServerHeartbeat, 45000);
 
     function deduplicateStudentArray(arr) {
       const seen = new Set();
@@ -1922,58 +1138,6 @@ function jsonResponse(obj) {
       return clean;
     }
 
-    function mergeDualChannelLeaves(cloudLeavesArray, settingsObj) {
-      const map = new Map();
-      let backupArr = [];
-      if (settingsObj && settingsObj.leaves_backup_json) {
-        try {
-          backupArr = JSON.parse(settingsObj.leaves_backup_json) || [];
-        } catch (e) {
-          backupArr = [];
-        }
-      }
-      backupArr.forEach(raw => {
-        if (!raw || !raw.LeaveID) return;
-        const clean = normalizeLeaveRecord(raw);
-        map.set(clean.LeaveID, clean);
-      });
-      (cloudLeavesArray || []).forEach(raw => {
-        if (!raw || !raw.LeaveID) return;
-        const clean = normalizeLeaveRecord(raw);
-        const existing = map.get(clean.LeaveID);
-        if (existing) {
-          if (existing.SubmittedAt && existing.SubmittedAt.includes(':') && !clean.SubmittedAt.includes(':')) {
-            clean.SubmittedAt = existing.SubmittedAt;
-          }
-          if (existing.Status !== 'Pending' && clean.Status === 'Pending') {
-            map.set(clean.LeaveID, existing);
-            return;
-          }
-        }
-        map.set(clean.LeaveID, clean);
-      });
-      return Array.from(map.values());
-    }
-
-    async function syncLeavesBackupMirror() {
-      const lightList = STATE.leaves.slice(0, 80).map(lv => ({
-        LeaveID: lv.LeaveID,
-        StudentID: lv.StudentID,
-        StudentName: lv.StudentName,
-        Semester: normalizeSem(lv.Semester),
-        StartDate: normalizeDateStr(lv.StartDate),
-        EndDate: normalizeDateStr(lv.EndDate),
-        Reason: lv.Reason,
-        AttachmentUrl: (lv.AttachmentUrl && lv.AttachmentUrl.startsWith('http')) ? lv.AttachmentUrl : '',
-        Status: lv.Status,
-        Remarks: lv.Remarks,
-        ActionBy: lv.ActionBy,
-        SubmittedAt: lv.SubmittedAt
-      }));
-      STATE.settings.leaves_backup_json = JSON.stringify(lightList);
-      await callBackend({ action: 'SAVE_SETTINGS', settings: STATE.settings });
-    }
-
     async function initData() {
       const today = getTodayDateString();
       document.getElementById('markDateInput').value = today;
@@ -1982,7 +1146,7 @@ function jsonResponse(obj) {
       document.getElementById('manLvStart').value = today;
       document.getElementById('manLvEnd').value = today;
 
-      const saved = localStorage.getItem('APDC_PORTAL_V16') || localStorage.getItem('APDC_PORTAL_V15') || localStorage.getItem('APDC_PORTAL_V14');
+      const saved = localStorage.getItem('APDC_PORTAL_V17') || localStorage.getItem('APDC_PORTAL_V16') || localStorage.getItem('APDC_PORTAL_V15');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -2001,16 +1165,46 @@ function jsonResponse(obj) {
       }
       populateLeaveStudentDropdown(false);
       populateManualLeaveStudents();
-      await fetchCloudData();
+
+      await fetchPublicData();
     }
 
-    async function manualRefreshServer() {
+    // LIGHTWEIGHT PUBLIC FETCH
+    async function fetchPublicData() {
+      if (!navigator.onLine) {
+        setServerConnectionUI('OFFLINE');
+        return false;
+      }
+      try {
+        const data = await fetchWithRetry(SCRIPT_URL + '?mode=public&t=' + Date.now(), { method: 'GET', cache: 'no-store' }, 2, 12000);
+        if (data && data.success) {
+          if (Array.isArray(data.students) && data.students.length > 0) {
+            STATE.students = deduplicateStudentArray(data.students);
+          }
+          if (Array.isArray(data.leaves)) {
+            STATE.leaves = data.leaves.map(normalizeLeaveRecord);
+          }
+          if (data.settings && typeof data.settings === 'object') {
+            STATE.settings = { ...STATE.settings, ...data.settings };
+          }
+          saveLocalState();
+          populateLeaveStudentDropdown(false);
+          setServerConnectionUI('CONNECTED');
+          return true;
+        }
+      } catch (err) {
+        console.warn("Public sync delayed:", err);
+      }
+      return false;
+    }
+
+    async function manualRefreshServer(forceFresh = true) {
       const btn = document.getElementById('globalRefreshBtn');
       const icon = document.getElementById('globalRefreshIcon');
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('fa-spin');
 
-      const ok = await fetchCloudData();
+      const ok = await fetchCloudData(forceFresh);
 
       if (btn) btn.disabled = false;
       if (icon) icon.classList.remove('fa-spin');
@@ -2021,20 +1215,19 @@ function jsonResponse(obj) {
       return ok;
     }
 
-    async function fetchCloudData() {
+    async function fetchCloudData(forceFresh = false) {
       if (!navigator.onLine) {
         setServerConnectionUI('OFFLINE');
         return false;
       }
       setServerConnectionUI('SYNCING');
       try {
-        const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), {
+        const query = forceFresh ? '?nocache=1&t=' + Date.now() : '?t=' + Date.now();
+        const data = await fetchWithRetry(SCRIPT_URL + query, {
           method: 'GET',
-          cache: 'no-store',
-          credentials: 'omit',
-          redirect: 'follow'
-        });
-        const data = await res.json();
+          cache: 'no-store'
+        }, 2, 18000);
+
         if (data && data.success) {
           if (Array.isArray(data.users) && data.users.length > 0) {
             const validCloudUsers = sanitizeFacultyDisplayNames(data.users.filter(u => u.Username && u.Password));
@@ -2069,14 +1262,15 @@ function jsonResponse(obj) {
             STATE.settings = { ...STATE.settings, ...data.settings };
           }
 
-          const mergedLeaves = mergeDualChannelLeaves(data.leaves || [], STATE.settings);
-          STATE.leaves = mergedLeaves;
+          if (Array.isArray(data.leaves)) {
+            STATE.leaves = data.leaves.map(normalizeLeaveRecord);
+          }
           applyAllApprovedLeavesToAttendance();
 
           if (Array.isArray(data.files)) STATE.files = data.files;
 
+          STATE.lastFullSyncAt = Date.now();
           saveLocalState();
-          // Preserve current dropdown selection when refreshing in background!
           populateLeaveStudentDropdown(false);
           populateManualLeaveStudents();
           setServerConnectionUI('CONNECTED');
@@ -2182,7 +1376,7 @@ function jsonResponse(obj) {
     }
 
     function saveLocalState() {
-      localStorage.setItem('APDC_PORTAL_V16', JSON.stringify({
+      localStorage.setItem('APDC_PORTAL_V17', JSON.stringify({
         users: STATE.users,
         students: STATE.students,
         attendance: STATE.attendance,
@@ -2197,15 +1391,12 @@ function jsonResponse(obj) {
       saveLocalState();
       setServerConnectionUI('SYNCING');
       try {
-        const res = await fetch(SCRIPT_URL, {
+        const result = await fetchWithRetry(SCRIPT_URL, {
           method: 'POST',
-          credentials: 'omit',
-          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        if (result && (result.success || result.alreadyLocked)) {
+        }, 2, 20000);
+        if (result && (result.success || result.alreadyLocked || result.limitExceeded)) {
           setServerConnectionUI('CONNECTED');
         } else {
           setServerConnectionUI('OFFLINE');
@@ -2222,6 +1413,16 @@ function jsonResponse(obj) {
       document.getElementById('authBoxSignIn').classList.toggle('hidden', mode !== 'signin');
       document.getElementById('authBoxLeaveApply').classList.toggle('hidden', mode !== 'apply');
       document.getElementById('authBoxLeaveTrack').classList.toggle('hidden', mode !== 'track');
+
+      ['signin', 'apply', 'track'].forEach(m => {
+        const btn = document.getElementById('pubTab' + (m === 'signin' ? 'SignIn' : m === 'apply' ? 'Apply' : 'Track'));
+        if (btn) {
+          btn.className = (m === mode)
+            ? 'py-2 rounded-xl bg-white text-emerald-800 shadow-sm transition'
+            : 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+
       document.getElementById('lvReceiptBox').classList.add('hidden');
       document.getElementById('lvSubmitErrorBox').classList.add('hidden');
       document.getElementById('publicLeaveForm').classList.remove('hidden');
@@ -2230,7 +1431,6 @@ function jsonResponse(obj) {
       }
     }
 
-    // BUG FIX #2: Explicitly use StudentID as <option value> + explicit placeholder + preserve selection on background sync
     function populateLeaveStudentDropdown(resetSelection) {
       const sem = normalizeSem(document.getElementById('lvApplySem').value);
       const select = document.getElementById('lvApplyNameSelect');
@@ -2251,8 +1451,12 @@ function jsonResponse(obj) {
       }
     }
 
+    // SINGLE-CALL ATOMIC LEAVE SUBMISSION
+    let isSubmittingPublicLeave = false;
     async function handlePublicLeaveSubmit(e) {
       e.preventDefault();
+      if (isSubmittingPublicLeave) return;
+
       const errBox = document.getElementById('lvSubmitErrorBox');
       errBox.classList.add('hidden');
 
@@ -2263,7 +1467,6 @@ function jsonResponse(obj) {
         return;
       }
 
-      // Resolve authoritative student object directly by StudentID
       const studentObj = STATE.students.find(s => String(s.StudentID).trim() === selectedStuId);
       if (!studentObj) {
         errBox.textContent = "Selected student record could not be verified. Please re-select your name and try again.";
@@ -2286,15 +1489,6 @@ function jsonResponse(obj) {
         return;
       }
 
-      const btn = document.getElementById('lvSubmitBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking Leave Quota & Saving...';
-
-      // Sync latest leaves from cloud without overwriting the user's selected StudentID
-      await fetchCloudData();
-      document.getElementById('lvApplyNameSelect').value = stuId;
-
-      // REQUIREMENT #1: Enforce max 2 APPROVED leaves per calendar month (Rejected/Revoked do not count)
       const startMonth = startDate.slice(0, 7);
       const endMonth = endDate.slice(0, 7);
       const approvedStartMonth = getApprovedLeavesCountForMonth(stuId, stuName, sem, startMonth, '');
@@ -2303,12 +1497,15 @@ function jsonResponse(obj) {
         : approvedStartMonth;
 
       if (approvedStartMonth >= 2 || approvedEndMonth >= 2) {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request';
         errBox.innerHTML = `<i class="fa-solid fa-ban mr-1"></i> Leave cannot be put: <strong>${stuName}</strong> already has <strong>2 approved leaves</strong> in this calendar month. Please communicate directly with your <strong>CR or Student Council</strong>.`;
         errBox.classList.remove('hidden');
         return;
       }
+
+      isSubmittingPublicLeave = true;
+      const btn = document.getElementById('lvSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Submitting Leave...';
 
       const leaveId = 'APDC-LV-' + Math.floor(1000 + Math.random() * 9000);
       const nowDateTimeStr = getTodayDateTimeString();
@@ -2344,30 +1541,35 @@ function jsonResponse(obj) {
 
       const resp = await callBackend({ action: 'SUBMIT_LEAVE', leave: leaveObj });
 
-      if (resp && resp.limitExceeded) {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request';
+      isSubmittingPublicLeave = false;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request';
+
+      if (!resp) {
+        errBox.innerHTML = `<i class="fa-solid fa-wifi mr-1"></i> Network connection timed out. Please check your internet and tap <strong>Submit Leave Request</strong> again.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (resp.limitExceeded) {
         errBox.innerHTML = `<i class="fa-solid fa-ban mr-1"></i> ${resp.error}`;
         errBox.classList.remove('hidden');
         return;
       }
 
-      const finalTimestamp = (resp && resp.submittedAt) ? resp.submittedAt : nowDateTimeStr;
-      const finalStuName = (resp && resp.studentName) ? resp.studentName : stuName;
+      const finalLeaveId = resp.leaveId || leaveId;
+      const finalTimestamp = resp.submittedAt || nowDateTimeStr;
+      const finalStuName = resp.studentName || stuName;
       const localCopy = {
         ...leaveObj,
+        LeaveID: finalLeaveId,
         StudentName: finalStuName,
         SubmittedAt: finalTimestamp,
-        AttachmentUrl: (resp && resp.attachmentUrl) || localDataUrl || ''
+        AttachmentUrl: resp.attachmentUrl || localDataUrl || ''
       };
       delete localCopy.base64Data;
       STATE.leaves.unshift(localCopy);
       saveLocalState();
-
-      await syncLeavesBackupMirror();
-
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request';
 
       const todayStr = getTodayDateString();
       document.getElementById('publicLeaveForm').reset();
@@ -2376,20 +1578,20 @@ function jsonResponse(obj) {
       document.getElementById('lvApplyEnd').value = todayStr;
       document.getElementById('publicLeaveForm').classList.add('hidden');
       document.getElementById('lvGeneratedStudent').textContent = `${finalStuName} (Semester ${sem})`;
-      document.getElementById('lvGeneratedCode').textContent = leaveId;
+      document.getElementById('lvGeneratedCode').textContent = finalLeaveId;
       document.getElementById('lvGeneratedTime').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>Submitted At: ${finalTimestamp}`;
       document.getElementById('lvReceiptBox').classList.remove('hidden');
-      document.getElementById('lvTrackInput').value = leaveId;
+      document.getElementById('lvTrackInput').value = finalLeaveId;
     }
 
-    // REQUIREMENT #3: Clear Student-Facing Decision & Remarks Box (Why/How Accepted or Declined)
+    // STUDENT LEAVE STATUS TRACKER
     async function handleTrackLeave(e) {
       e.preventDefault();
       const btn = document.getElementById('trackSubmitBtn');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking Live Server...';
 
-      await fetchCloudData();
+      await fetchPublicData();
 
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-rotate mr-1"></i> Check Live Status';
@@ -2540,7 +1742,6 @@ function jsonResponse(obj) {
       STATE.leaves.unshift(leaveObj);
       saveLocalState();
       refreshAllViews();
-      await syncLeavesBackupMirror();
 
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server';
@@ -2598,7 +1799,6 @@ function jsonResponse(obj) {
 
       document.getElementById('nav-dashboard').classList.toggle('hidden', isCR);
       document.getElementById('nav-redzone').classList.toggle('hidden', isCR);
-      // REQUIREMENT #4: CRs now have full view/download access to Dept. Files & Circulars!
       document.getElementById('nav-files').classList.remove('hidden');
       document.getElementById('nav-leaves').classList.toggle('hidden', !canViewLeavesTab);
       document.getElementById('nav-control').classList.toggle('hidden', !isSuperAdmin);
@@ -2631,7 +1831,7 @@ function jsonResponse(obj) {
         switchMainTab('dashboard');
       }
 
-      manualRefreshServer();
+      manualRefreshServer(false);
     }
 
     function logout() {
@@ -2643,7 +1843,6 @@ function jsonResponse(obj) {
     }
 
     function switchMainTab(tab) {
-      // CRs can access Mark Attendance, Attendance Register, and Dept. Files & Circulars
       if (STATE.currentUser && STATE.currentUser.Role === 'CR' && tab !== 'mark' && tab !== 'sheet' && tab !== 'files') {
         tab = 'mark';
       }
@@ -2662,12 +1861,11 @@ function jsonResponse(obj) {
       });
       refreshAllViews();
 
-      if (tab === 'leaves' || tab === 'mark' || tab === 'files') {
-        manualRefreshServer();
+      if ((tab === 'leaves' || tab === 'mark' || tab === 'files') && (Date.now() - STATE.lastFullSyncAt > 25000)) {
+        fetchCloudData(false);
       }
     }
 
-    // REQUIREMENT #5: Switch between New Pending Requests sub-tab and Accepted & History (Revoke) sub-tab
     function switchLeavesSubTab(subId) {
       ['lv-sub-pending', 'lv-sub-history'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== subId);
@@ -2695,8 +1893,29 @@ function jsonResponse(obj) {
       return { present, total, pct };
     }
 
+    function populateDynamicRegisterMonths() {
+      const sel = document.getElementById('regMonthSelect');
+      if (!sel) return;
+      const currentVal = sel.value || 'ALL';
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const ymSet = new Set();
+      (STATE.dates || []).forEach(d => {
+        if (d && d.length >= 7) ymSet.add(d.slice(0, 7));
+      });
+      const sortedYMs = Array.from(ymSet).sort();
+      sel.innerHTML = `<option value="ALL">All Recorded Months</option>` + sortedYMs.map(ym => {
+        const [y, m] = ym.split('-');
+        const label = `${monthNames[parseInt(m, 10) - 1] || m} ${y}`;
+        return `<option value="${ym}">${label}</option>`;
+      }).join('');
+      if (currentVal === 'ALL' || sortedYMs.includes(currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
     function refreshAllViews() {
       applyAllApprovedLeavesToAttendance();
+      populateDynamicRegisterMonths();
 
       document.getElementById('sessionBadge').textContent = STATE.settings.academicSession || 'Fall 2026';
       document.getElementById('announcementText').textContent = STATE.settings.announcement || '';
@@ -2943,7 +2162,7 @@ function jsonResponse(obj) {
       btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> Save / Update Attendance';
 
       if (resp && resp.alreadyLocked) {
-        await fetchCloudData();
+        await fetchCloudData(true);
         alert(resp.error || `Attendance was already marked by ${resp.lockedBy}.`);
         return;
       }
@@ -3031,12 +2250,11 @@ function jsonResponse(obj) {
       `).join('');
     }
 
-    // 5. RENDER LEAVE REQUESTS (SPLIT INTO SUB-TAB 1: NEW PENDING & SUB-TAB 2: ACCEPTED + HISTORY)
+    // 5. RENDER LEAVE REQUESTS
     function renderLeavesManagementTable() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const canDecideLeaves = hasExecutiveOrFacultyAuthority(role);
 
-      // --- SUB-TAB 1: NEW / PENDING LEAVE REQUESTS ---
       const pendingList = STATE.leaves.filter(lv => lv.Status === 'Pending');
       const pendingTbody = document.getElementById('pendingLeavesTableBody');
       if (pendingTbody) {
@@ -3098,7 +2316,6 @@ function jsonResponse(obj) {
         }
       }
 
-      // --- SUB-TAB 2: ACCEPTED LEAVES CARDS (WITH REVOKE) + DECIDED HISTORY ARCHIVE ---
       const approvedList = STATE.leaves.filter(lv => lv.Status === 'Approved');
       const countPill = document.getElementById('approvedLeavesCountPill');
       if (countPill) countPill.textContent = approvedList.length;
@@ -3231,7 +2448,6 @@ function jsonResponse(obj) {
       return stu;
     }
 
-    // REVOKE AN ALREADY APPROVED LEAVE
     async function revokeApprovedLeave(leaveId) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       if (!hasExecutiveOrFacultyAuthority(role)) {
@@ -3270,11 +2486,9 @@ function jsonResponse(obj) {
         fullLeaveObj: lv
       });
 
-      await syncLeavesBackupMirror();
       alert(`Leave ${lv.LeaveID} for ${lv.StudentName} has been revoked and removed from the attendance register.`);
     }
 
-    // APPROVE OR REJECT LEAVE (ASK FOR REMARKS ONLY WHEN REJECTING)
     async function decideLeaveRequest(leaveId, newStatus) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       if (!hasExecutiveOrFacultyAuthority(role)) {
@@ -3303,7 +2517,6 @@ function jsonResponse(obj) {
         }
         remarks = remarks.trim();
       } else {
-        // Check 2-approved-leaves monthly quota before approving
         const sMonth = normalizeDateStr(lv.StartDate).slice(0, 7);
         const eMonth = normalizeDateStr(lv.EndDate || lv.StartDate).slice(0, 7);
         const sUsed = getApprovedLeavesCountForMonth(lv.StudentID, lv.StudentName, lv.Semester, sMonth, lv.LeaveID);
@@ -3327,24 +2540,7 @@ function jsonResponse(obj) {
         (String(s.Name).toLowerCase() === String(lv.StudentName).toLowerCase() && normalizeSem(s.Semester) === normalizeSem(lv.Semester))
       );
 
-      const resp = await callBackend({
-        action: 'DECIDE_LEAVE',
-        leaveId: lv.LeaveID,
-        status: newStatus,
-        remarks: remarks,
-        actionBy: reviewerName,
-        userRole: role,
-        datesList: datesList,
-        studentId: stu ? stu.StudentID : lv.StudentID,
-        semester: normalizeSem(lv.Semester),
-        fullLeaveObj: lv
-      });
-
-      if (resp && resp.limitExceeded) {
-        alert(resp.error);
-        return;
-      }
-
+      const prevStatus = lv.Status;
       lv.Status = newStatus;
       lv.Remarks = remarks;
       lv.ActionBy = reviewerName;
@@ -3360,7 +2556,27 @@ function jsonResponse(obj) {
 
       saveLocalState();
       refreshAllViews();
-      await syncLeavesBackupMirror();
+
+      const resp = await callBackend({
+        action: 'DECIDE_LEAVE',
+        leaveId: lv.LeaveID,
+        status: newStatus,
+        remarks: remarks,
+        actionBy: reviewerName,
+        userRole: role,
+        datesList: datesList,
+        studentId: stu ? stu.StudentID : lv.StudentID,
+        semester: normalizeSem(lv.Semester),
+        fullLeaveObj: lv
+      });
+
+      if (resp && resp.limitExceeded) {
+        lv.Status = prevStatus;
+        removeLocalLeaveAttendanceForStudent(lv);
+        saveLocalState();
+        refreshAllViews();
+        alert(resp.error);
+      }
     }
 
     async function deleteSingleLeaveRecord(leaveId) {
@@ -3376,7 +2592,6 @@ function jsonResponse(obj) {
       saveLocalState();
       refreshAllViews();
       await callBackend({ action: 'DELETE_LEAVE', leaveIds: [leaveId], userRole: role });
-      await syncLeavesBackupMirror();
     }
 
     async function clearDecidedLeavesHistory() {
@@ -3396,7 +2611,6 @@ function jsonResponse(obj) {
       saveLocalState();
       refreshAllViews();
       await callBackend({ action: 'DELETE_LEAVE', leaveIds: idsToDelete, userRole: role });
-      await syncLeavesBackupMirror();
       alert("Rejected and Revoked leave history cleared!");
     }
 
@@ -3528,7 +2742,7 @@ function jsonResponse(obj) {
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Cleaning Duplicates...';
       STATE.students = deduplicateStudentArray(STATE.students);
       await callBackend({ action: 'DEDUPLICATE_STUDENTS' });
-      await fetchCloudData();
+      await fetchCloudData(true);
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-broom"></i> Clean Up Duplicate Students';
       alert('All duplicate student entries have been cleaned from the live Google Sheet!');
@@ -3766,25 +2980,25 @@ function jsonResponse(obj) {
         dates: SEED_DATA.dates,
         students: SEED_DATA.students
       });
-      await fetchCloudData();
+      await fetchCloudData(true);
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Reset & Sync 75 Master Students';
       alert('Success! All 75 students and 48 attendance days have been cleanly synced to Google Sheets.');
     }
 
-    // 10. REQUIREMENT #6: SYSTEM SOURCE CODE VAULT (COPY OR DOWNLOAD BACKEND Code.gs & FRONTEND index.html)
+    // 10. SYSTEM SOURCE CODE VAULT
     function getSystemCodePayload(target) {
       if (target === 'backend') {
         return {
           filename: 'Code.gs',
-          label: 'Google Apps Script Backend (Code.gs)',
+          label: 'Google Apps Script Backend (Code.gs v17)',
           mime: 'text/plain;charset=utf-8',
           content: BACKEND_APPS_SCRIPT_SOURCE
         };
       }
       return {
         filename: 'index.html',
-        label: 'GitHub / Vercel Frontend Portal (index.html)',
+        label: 'GitHub / Vercel Frontend Portal (index.html v17)',
         mime: 'text/html;charset=utf-8',
         content: '<!DOCTYPE html>\n' + document.documentElement.outerHTML
       };
