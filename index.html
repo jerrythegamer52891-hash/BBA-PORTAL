@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APDC BBA Department | Attendance, Leaves & Academic Portal</title>
+  <title>Army Public Degree College | BBA Attendance, Leaves & Academic Portal</title>
+  <link rel="icon" type="image/png" href="apdc-logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -30,11 +31,20 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 emerald-grad">
     <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-100">
       <div class="p-6 sm:p-7 text-center bg-slate-900 text-white relative">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600/20 border border-emerald-400/40 flex items-center justify-center mb-2.5 text-emerald-400 text-2xl">
-          <i class="fa-solid fa-graduation-cap"></i>
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white p-1.5 shadow-lg border-2 border-emerald-400/50 flex items-center justify-center mb-3 overflow-hidden">
+          <img src="apdc-logo.png" alt="Army Public Degree College Logo" class="w-full h-full object-contain"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none;" viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="56" fill="#ffffff"/>
+            <path d="M22 36 C34 32, 42 35, 42 35 L42 74 C42 74, 34 72, 22 76 Z" fill="#00923f"/>
+            <path d="M45 20 L58 36 L58 55 A4 4 0 0 0 58 63 L58 84 C52 76, 45 72, 45 72 Z" fill="#00923f"/>
+            <path d="M75 20 L62 36 L62 55 A4 4 0 0 1 62 63 L62 84 C68 76, 75 72, 75 72 Z" fill="#00923f"/>
+            <path d="M98 36 C86 32, 78 35, 78 35 L78 74 C78 74, 86 72, 98 76 Z" fill="#00923f"/>
+            <path d="M24 88 Q60 104 96 88 L92 98 Q60 112 28 98 Z" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          </svg>
         </div>
         <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/30">
-          Abdullah Peoples Degree College
+          Army Public Degree College
         </span>
         <h1 class="text-xl sm:text-2xl font-extrabold mt-2 tracking-tight">Department of Business Administration</h1>
         <p class="text-xs text-slate-400 mt-0.5">BBA Attendance, Leave & Academic Management Portal</p>
@@ -83,7 +93,7 @@
         </button>
 
         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <span><i class="fa-solid fa-bolt text-emerald-600 mr-1"></i>v17 Turbo Engine</span>
+          <span><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>APSACS • APDC BBA</span>
           <span id="loginServerStatus" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
             <span class="w-2 h-2 rounded-full bg-amber-500 status-dot-pulse"></span> Connecting...
           </span>
@@ -184,12 +194,14 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl emerald-grad text-white flex items-center justify-center font-extrabold shadow">
-            BBA
+          <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shadow-sm overflow-hidden shrink-0">
+            <img src="apdc-logo.png" alt="APDC Logo" class="w-full h-full object-contain"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;" class="w-full h-full rounded-lg emerald-grad text-white items-center justify-center font-extrabold text-xs">APDC</div>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">APDC BBA Portal</h1>
+              <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">Army Public Degree College — BBA</h1>
               <span id="sessionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Fall 2026</span>
             </div>
             <p id="currentUserDisplay" class="text-[11px] text-slate-500 font-medium"></p>
@@ -246,7 +258,7 @@
     <div class="bg-emerald-950 text-emerald-100 text-xs py-2 px-4 no-print">
       <div class="max-w-7xl mx-auto flex items-center gap-2">
         <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-extrabold text-[10px] uppercase shrink-0">Notice</span>
-        <p id="announcementText" class="truncate font-medium">Welcome to the Official APDC BBA Portal.</p>
+        <p id="announcementText" class="truncate font-medium">Welcome to the Official Army Public Degree College BBA Portal.</p>
       </div>
     </div>
 
@@ -1024,7 +1036,7 @@
       settings: {
         redZoneThreshold: 75,
         academicSession: 'Fall 2026',
-        announcement: 'Welcome to the Official APDC BBA Portal — Turbo v17 Active.'
+        announcement: 'Welcome to the Official Army Public Degree College BBA Portal.'
       }
     };
 
