@@ -40,8 +40,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* MOBILE LANDSCAPE & SMALL SCREEN FIX:
-       Prevents the top header from eating up the screen height when marking attendance */
+    /* MOBILE LANDSCAPE & SMALL SCREEN FIX */
     @media (max-height: 560px), (max-width: 768px) {
       #mainPortalHeader {
         position: relative !important;
@@ -122,10 +121,15 @@
           </button>
         </div>
 
+        <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 font-medium">
+          <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
+          Policy: Maximum <strong>2 approved leaves</strong> are permitted per calendar month.
+        </div>
+
         <form id="publicLeaveForm" onsubmit="handlePublicLeaveSubmit(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Semester *</label>
-            <select id="lvApplySem" onchange="populateLeaveStudentDropdown()" required class="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-slate-50">
+            <select id="lvApplySem" onchange="populateLeaveStudentDropdown(true)" required class="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-slate-50">
               <option value="II">Semester II</option>
               <option value="IV">Semester IV</option>
               <option value="VI">Semester VI</option>
@@ -135,7 +139,9 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Student Full Name *</label>
-            <select id="lvApplyNameSelect" class="w-full px-3 py-2 border rounded-xl text-xs font-semibold bg-white"></select>
+            <select id="lvApplyNameSelect" required class="w-full px-3 py-2 border rounded-xl text-xs font-semibold bg-white">
+              <option value="">-- Select Your Full Name --</option>
+            </select>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -159,7 +165,7 @@
             <input type="file" id="lvApplyFile" accept="image/*,.pdf" class="w-full text-xs border p-1.5 rounded-xl bg-slate-50" />
           </div>
 
-          <div id="lvSubmitErrorBox" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+          <div id="lvSubmitErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs font-bold leading-relaxed"></div>
 
           <button type="submit" id="lvSubmitBtn" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow-lg">
             <i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request
@@ -169,6 +175,7 @@
         <!-- Tracking Receipt Box after Confirmed Cloud Save -->
         <div id="lvReceiptBox" class="hidden bg-emerald-50 border-2 border-emerald-500 p-4 rounded-2xl text-center space-y-2">
           <div class="text-xs font-bold uppercase text-emerald-800"><i class="fa-solid fa-cloud-check mr-1"></i>Saved to Department Server!</div>
+          <p class="text-[11px] text-slate-600">Submitted for: <strong id="lvGeneratedStudent" class="text-slate-900"></strong></p>
           <p class="text-[11px] text-slate-600">Save your unique Tracking Code below to check your leave status:</p>
           <div id="lvGeneratedCode" class="text-xl font-black font-mono text-emerald-900 bg-white py-2 px-4 rounded-xl border border-emerald-300 select-all"></div>
           <div id="lvGeneratedTime" class="text-[11px] font-semibold text-emerald-700"></div>
@@ -197,7 +204,7 @@
           </button>
         </form>
 
-        <div id="lvTrackResultBox" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+        <div id="lvTrackResultBox" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
@@ -263,8 +270,9 @@
             <i class="fa-solid fa-envelope-open-text text-emerald-600"></i> Leave Requests
             <span id="pendingLeavesBadge" class="hidden px-1.5 py-0.5 text-[10px] bg-red-600 text-white rounded-full font-extrabold">0</span>
           </button>
+          <!-- DEPT FILES & CIRCULARS TAB (NOW VISIBLE TO CRs AS WELL!) -->
           <button onclick="switchMainTab('files')" id="nav-files" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 hover:bg-slate-100 transition shrink-0">
-            <i class="fa-solid fa-folder-open text-amber-500"></i> Dept. Files
+            <i class="fa-solid fa-folder-open text-amber-500"></i> Dept. Files & Circulars
           </button>
           <button onclick="switchMainTab('control')" id="nav-control" class="nav-btn hidden px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition shrink-0">
             <i class="fa-solid fa-sliders"></i> Control Panel
@@ -450,44 +458,35 @@
         </div>
       </section>
 
-      <!-- 5. LEAVE REQUESTS TAB (DECISIONS & REVOKE RESTRICTED TO SIR FAISAL, PRESIDENT & SIR SAMIULLAH; COUNCIL VIEW-ONLY) -->
+      <!-- 5. LEAVE REQUESTS TAB (CLEAN SUB-TABS: NEW PENDING REQUESTS vs ACCEPTED & HISTORY WITH REVOKE) -->
       <section id="tab-leaves" class="hidden space-y-4">
         <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="font-extrabold text-slate-900 text-sm sm:text-base"><i class="fa-solid fa-envelope-open-text text-emerald-700 mr-2"></i>Student Leave Applications & History</h3>
-            <p id="leavesRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Approval, rejection & revoke authority is restricted to HOD (Sir Faisal), President, and Sir Samiullah. Council members have view-only access.</p>
+            <p id="leavesRoleSubtitle" class="text-xs text-slate-500 mt-0.5">Max <strong>2 approved leaves per calendar month</strong> per student. Decision & revoke authority: HOD (Sir Faisal), President, and Sir Samiullah.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnManualLeaveEntry" onclick="toggleManualLeaveBox()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-plus mr-1"></i> Enter Student Ref ID / Emergency Leave
             </button>
-            <select id="leaveStatusFilter" onchange="renderLeavesManagementTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
-              <option value="ALL">All Records (Pending + History)</option>
-              <option value="Pending">Pending Only</option>
-              <option value="Approved">Approved Leaves</option>
-              <option value="Rejected">Rejected History</option>
-              <option value="Revoked">Revoked History</option>
-            </select>
             <button onclick="manualRefreshServer()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-rotate mr-1"></i> Sync Leaves
-            </button>
-            <button id="btnClearLeaveHistory" onclick="clearDecidedLeavesHistory()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold">
-              <i class="fa-solid fa-trash-can mr-1"></i> Clear Decided History
             </button>
           </div>
         </div>
 
-        <!-- DEDICATED APPROVED LEAVES LIST WITH REVOKE BUTTON -->
-        <div id="approvedLeavesQuickPanel" class="bg-emerald-50/70 border border-emerald-300 p-4 rounded-2xl space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-calendar-check text-emerald-700 text-sm"></i>
-              <h4 class="font-extrabold text-emerald-950 text-xs sm:text-sm">Active Approved Student Leaves</h4>
-              <span id="approvedLeavesCountPill" class="px-2 py-0.5 bg-emerald-700 text-white rounded-full text-[10px] font-extrabold">0</span>
-            </div>
-            <span class="text-[11px] text-emerald-800 font-medium">Revoking an approved leave automatically removes 'L' from the student's attendance register</span>
+        <!-- LEAVE REQUESTS SUB-TABS NAVIGATION -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between overflow-hidden">
+          <div class="flex flex-wrap">
+            <button onclick="switchLeavesSubTab('lv-sub-pending')" id="sub-lv-sub-pending" class="subtab-btn active px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+              <i class="fa-solid fa-inbox text-amber-600"></i> 1. New Leave Requests (Pending)
+              <span id="subTabPendingCount" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded-full text-xs font-extrabold">0</span>
+            </button>
+            <button onclick="switchLeavesSubTab('lv-sub-history')" id="sub-lv-sub-history" class="subtab-btn px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-emerald-700"></i> 2. Accepted Leaves & History (Revoke)
+              <span id="subTabApprovedCount" class="px-2 py-0.5 bg-emerald-100 text-emerald-900 rounded-full text-xs font-extrabold">0</span>
+            </button>
           </div>
-          <div id="approvedLeavesCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
         </div>
 
         <!-- QUICK MANUAL / EMERGENCY LEAVE ENTRY BOX -->
@@ -537,30 +536,82 @@
           </form>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
-              <tr>
-                <th class="p-3.5">Tracking ID & Applied Time</th>
-                <th class="p-3.5">Student & Sem</th>
-                <th class="p-3.5">Leave Dates & Duration</th>
-                <th class="p-3.5">Reason & Attachment</th>
-                <th class="p-3.5">Status & Remarks</th>
-                <th class="p-3.5">Reviewed By (Internal)</th>
-                <th class="p-3.5 text-right">Decision / Access</th>
-              </tr>
-            </thead>
-            <tbody id="leavesTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <!-- LEAVE SUB-TAB 1: NEW PENDING LEAVE REQUESTS -->
+        <div id="lv-sub-pending" class="space-y-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
+                <tr>
+                  <th class="p-3.5">Tracking ID & Applied Time</th>
+                  <th class="p-3.5">Student & Sem</th>
+                  <th class="p-3.5">Monthly Quota</th>
+                  <th class="p-3.5">Leave Dates & Duration</th>
+                  <th class="p-3.5">Reason & Attachment</th>
+                  <th class="p-3.5 text-right">Approve / Decline</th>
+                </tr>
+              </thead>
+              <tbody id="pendingLeavesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LEAVE SUB-TAB 2: ACCEPTED LEAVES (WITH REVOKE) & DECISION HISTORY -->
+        <div id="lv-sub-history" class="hidden space-y-4">
+          <!-- Dedicated Active Approved Leaves Cards with Revoke Button -->
+          <div class="bg-emerald-50/70 border border-emerald-300 p-4 rounded-2xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-emerald-700 text-sm"></i>
+                <h4 class="font-extrabold text-emerald-950 text-xs sm:text-sm">Active Approved Student Leaves</h4>
+                <span id="approvedLeavesCountPill" class="px-2 py-0.5 bg-emerald-700 text-white rounded-full text-[10px] font-extrabold">0</span>
+              </div>
+              <span class="text-[11px] text-emerald-800 font-medium">Revoking an approved leave automatically removes 'L' from the student's attendance register and frees up their monthly quota.</span>
+            </div>
+            <div id="approvedLeavesCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Filter & Clear History Bar -->
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Filter Archive:</label>
+              <select id="leaveHistoryFilter" onchange="renderLeavesManagementTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                <option value="ALL_DECIDED">All Decided (Approved, Rejected & Revoked)</option>
+                <option value="Approved">Approved Only</option>
+                <option value="Rejected">Rejected Only</option>
+                <option value="Revoked">Revoked Only</option>
+              </select>
+            </div>
+            <button id="btnClearLeaveHistory" onclick="clearDecidedLeavesHistory()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold">
+              <i class="fa-solid fa-trash-can mr-1"></i> Clear Rejected / Revoked History
+            </button>
+          </div>
+
+          <!-- Complete Decided History Table -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
+                <tr>
+                  <th class="p-3.5">Tracking ID & Applied Time</th>
+                  <th class="p-3.5">Student & Sem</th>
+                  <th class="p-3.5">Leave Dates & Duration</th>
+                  <th class="p-3.5">Reason & Attachment</th>
+                  <th class="p-3.5">Status & Remarks</th>
+                  <th class="p-3.5">Reviewed By</th>
+                  <th class="p-3.5 text-right">Revoke / Delete</th>
+                </tr>
+              </thead>
+              <tbody id="historyLeavesTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- 6. DEPARTMENT FILES VIEW -->
+      <!-- 6. DEPARTMENT FILES & CIRCULARS VIEW (ACCESSIBLE TO ALL ROLES INCLUDING CRs) -->
       <section id="tab-files" class="hidden space-y-4">
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-folder-tree text-amber-500 mr-2"></i>APDC BBA Department Repository</h3>
-            <p class="text-xs text-slate-500">Official timetables, notifications, SBP rosters, and academic documents uploaded by Sir Faisal & President.</p>
+            <h3 class="font-bold text-slate-900 text-base"><i class="fa-solid fa-folder-tree text-amber-500 mr-2"></i>APDC BBA Department Files & Circulars</h3>
+            <p class="text-xs text-slate-500">Official timetables, notifications, circulars, and academic documents uploaded by Sir Faisal, President & Sir Samiullah.</p>
           </div>
           <select id="publicFileCatFilter" onchange="renderDepartmentFiles()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold">
             <option value="ALL">All Categories</option>
@@ -594,17 +645,20 @@
 
         <!-- Control Panel Sub-Navigation -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-wrap overflow-hidden">
-          <button onclick="switchControlSubTab('cp-students')" id="sub-cp-students" class="subtab-btn active px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-user-graduate"></i> 1. Student Master & Missing GR/Seat No.
+          <button onclick="switchControlSubTab('cp-students')" id="sub-cp-students" class="subtab-btn active px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-user-graduate"></i> 1. Student Master
           </button>
-          <button onclick="switchControlSubTab('cp-users')" id="sub-cp-users" class="subtab-btn px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-user-shield"></i> 2. Manage Council, CRs & Passwords
+          <button onclick="switchControlSubTab('cp-users')" id="sub-cp-users" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-user-shield"></i> 2. Council, CRs & Passwords
           </button>
-          <button onclick="switchControlSubTab('cp-files')" id="sub-cp-files" class="subtab-btn px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-cloud-arrow-up"></i> 3. Upload & Organize Dept. Files
+          <button onclick="switchControlSubTab('cp-files')" id="sub-cp-files" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i> 3. Upload Dept. Files
           </button>
-          <button onclick="switchControlSubTab('cp-settings')" id="sub-cp-settings" class="subtab-btn px-5 py-3.5 text-xs sm:text-sm flex items-center gap-2">
-            <i class="fa-solid fa-gears"></i> 4. System Settings, Promotions & Rules
+          <button onclick="switchControlSubTab('cp-settings')" id="sub-cp-settings" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-gears"></i> 4. Settings & Promotions
+          </button>
+          <button onclick="switchControlSubTab('cp-code')" id="sub-cp-code" class="subtab-btn px-4 py-3.5 text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-code text-emerald-700"></i> 5. System Source Code
           </button>
         </div>
 
@@ -795,7 +849,7 @@
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <div>
               <h4 class="font-bold text-slate-900">Upload Official Department Document</h4>
-              <p class="text-xs text-slate-500">Files are automatically organized into Google Drive folders (`APDC_BBA_Department_Files`) and linked in the portal.</p>
+              <p class="text-xs text-slate-500">Files are automatically organized into Google Drive folders (`APDC_BBA_Department_Files`) and linked in the portal (visible to Faculty, Council & CRs).</p>
             </div>
             <form onsubmit="handleFileUpload(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
               <div>
@@ -884,15 +938,684 @@
             </button>
           </div>
         </div>
+
+        <!-- SUBTAB 5: COMPLETE SYSTEM SOURCE CODE (BACKEND APPS SCRIPT + FRONTEND GITHUB/VERCEL) -->
+        <div id="cp-code" class="hidden space-y-5">
+          <div class="bg-amber-50 border border-amber-300 p-4 rounded-2xl flex items-start gap-3">
+            <i class="fa-solid fa-shield-halved text-amber-700 text-lg mt-0.5"></i>
+            <div class="text-xs text-amber-950 space-y-1">
+              <div class="font-extrabold text-sm">Executive Code Vault — APDC BBA Portal (v16)</div>
+              <p>This section stores the complete source code of the entire portal for <strong>Sir Faisal</strong> and the <strong>Student Body President</strong> so the department always retains full ownership, backup, and handover capability.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- CARD A: GOOGLE APPS SCRIPT BACKEND CODE (Code.gs) -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 bg-emerald-100 text-emerald-900 rounded-full text-[11px] font-extrabold uppercase">1. Backend Engine (Google Apps Script)</span>
+                  <span class="font-mono text-xs font-bold text-slate-500">Code.gs</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-base">Google Sheets & Drive Server Code (`Code.gs`)</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>What this file does:</strong> Runs inside Google Apps Script attached to the Master Google Sheet. It handles all database reads/writes (`Users_DB`, `Students`, `Attendance_DB`, `Leaves_DB`, `Files_DB`, `Settings_DB`), enforces the 2-leaves-per-month limit, and saves uploaded attachments to Google Drive.
+                </p>
+                <div class="p-3 bg-slate-900 text-emerald-300 font-mono text-[11px] rounded-xl overflow-x-auto max-h-48">
+                  <pre id="appsScriptCodePreview">// APDC BBA PORTAL - HIGH-SPEED ENGINE v16 (Code.gs)
+// Connected to Google Sheets & Google Drive (APDC_BBA_Department_Files)
+// Actions: GET_ALL, SAVE_ATTENDANCE, SAVE_STUDENT, SUBMIT_LEAVE, DECIDE_LEAVE, REVOKE_LEAVE, UPLOAD_FILE...</pre>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="copySystemSourceCode('backend')" class="py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-copy"></i> Copy Code.gs
+                </button>
+                <button type="button" onclick="downloadSystemSourceCode('backend')" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-download"></i> Download Code.gs
+                </button>
+              </div>
+            </div>
+
+            <!-- CARD B: GITHUB / VERCEL FRONTEND CODE (index.html) -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 bg-sky-100 text-sky-900 rounded-full text-[11px] font-extrabold uppercase">2. Frontend Web Portal (GitHub & Vercel)</span>
+                  <span class="font-mono text-xs font-bold text-slate-500">index.html</span>
+                </div>
+                <h4 class="font-extrabold text-slate-900 text-base">Web Interface & Portal UI Code (`index.html`)</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>What this file does:</strong> Hosted on GitHub and deployed via Vercel. Contains the entire visual interface, role-based dashboards (Sir Faisal, President, Sir Samiullah, Council, CRs), student leave application & status tracker, attendance register, and Red Zone calculator.
+                </p>
+                <div class="p-3 bg-slate-900 text-sky-300 font-mono text-[11px] rounded-xl overflow-x-auto max-h-48">
+                  <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;!-- APDC BBA Attendance &amp; Management Portal v16 --&gt;
+&lt;!-- Connected to Apps Script Web App URL + Tailwind CSS + Offline Cache --&gt;</pre>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="copySystemSourceCode('frontend')" class="py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-copy"></i> Copy index.html
+                </button>
+                <button type="button" onclick="downloadSystemSourceCode('frontend')" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-download"></i> Download index.html
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
     </main>
   </div>
 
-  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v15 ================= -->
+  <!-- ================= JAVASCRIPT & HIGH-SPEED ENGINE v16 ================= -->
   <script>
-    // YOUR UPDATED v15 GOOGLE APPS SCRIPT DEPLOYMENT URL:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxJ_JjiHXEae7mc7quRUJF7xDJKe1j1rDSbM4lGk1hNPCTK30R0S6jPTbPNIjdW_Xvgg/exec";
+    // DEPLOYED v16 GOOGLE APPS SCRIPT WEB APP URL:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4MZfDb74vxkVzZv5U2fY7EhRFuuin-FFDCEBFVP1zIPPk3BaR_xxa87Bveq1bUjZdYg/exec";
+
+    // COMPLETE BACKEND CODE.GS ARCHIVE FOR EXECUTIVE COPY / DOWNLOAD
+    const BACKEND_APPS_SCRIPT_SOURCE = `// ============================================================================
+// APDC BBA PORTAL - HIGH-SPEED ENGINE v16 (Code.gs)
+// Features:
+// - 100% Preserves All Existing Sheets & Data (Users_DB, Students, Attendance_DB, Leaves_DB, Files_DB, Settings_DB)
+// - Enforces Max 2 APPROVED Leaves per Calendar Month per Student (Rejected/Revoked do not count)
+// - Authoritative StudentID -> StudentName Resolution on Leave Submit
+// - Fixes DD/MM vs MM/DD Date Swap Bug & Supports REVOKE_LEAVE
+// ============================================================================
+
+const SHEET_NAMES = {
+  USERS: 'Users_DB',
+  STUDENTS: 'Students',
+  ATTENDANCE: 'Attendance_DB',
+  LEAVES: 'Leaves_DB',
+  FILES: 'Files_DB',
+  SETTINGS: 'Settings_DB'
+};
+
+const DRIVE_MAIN_FOLDER = 'APDC_BBA_Department_Files';
+
+const SCHEMAS = {
+  [SHEET_NAMES.USERS]: ['UserID', 'Username', 'Password', 'FullName', 'Role', 'AssignedSemester', 'UpdatedAt'],
+  [SHEET_NAMES.STUDENTS]: ['StudentID', 'SNo', 'GRNO', 'SeatNo', 'EnrolmentNo', 'Name', 'FatherName', 'Gender', 'Semester', 'Status'],
+  [SHEET_NAMES.ATTENDANCE]: ['Date', 'Semester', 'StudentID', 'Status', 'MarkedBy'],
+  [SHEET_NAMES.LEAVES]: ['LeaveID', 'StudentID', 'StudentName', 'Semester', 'StartDate', 'EndDate', 'Reason', 'AttachmentUrl', 'Status', 'Remarks', 'ActionBy', 'SubmittedAt'],
+  [SHEET_NAMES.FILES]: ['FileID', 'FileName', 'Category', 'Description', 'ViewUrl', 'DownloadUrl', 'DriveId', 'UploadedBy', 'UploadedAt'],
+  [SHEET_NAMES.SETTINGS]: ['Key', 'Value']
+};
+
+function normalizeSem(sem) {
+  const s = String(sem || '').trim().toUpperCase().replace(/^SEMESTER\\s+/i, '').replace(/^SEM\\s+/i, '');
+  const map = { '1': 'I', '2': 'II', '3': 'III', '4': 'IV', '5': 'V', '6': 'VI', '7': 'VII', '8': 'VIII' };
+  return map[s] || s;
+}
+
+function getNowDateTimeStr() {
+  return Utilities.formatDate(new Date(), 'Asia/Karachi', 'yyyy-MM-dd hh:mm a');
+}
+
+function hasExecutiveOrFacultyAuthority(role) {
+  const r = String(role || '').trim();
+  return (r === 'Sir Faisal' || r === 'President' || r === 'Faculty' || r === 'Sir Samiullah' || r === 'BBA Faculty');
+}
+
+function ensureSchemas(ss) {
+  for (let name in SCHEMAS) {
+    let sheet = ss.getSheetByName(name);
+    const expected = SCHEMAS[name];
+    if (!sheet) {
+      sheet = ss.insertSheet(name);
+      sheet.appendRow(expected);
+    } else if (sheet.getLastRow() === 0) {
+      sheet.appendRow(expected);
+    } else {
+      const firstRow = sheet.getRange(1, 1, 1, expected.length).getValues()[0];
+      if (String(firstRow[0]) !== String(expected[0]) || String(firstRow[expected.length - 1]) !== String(expected[expected.length - 1])) {
+        sheet.getRange(1, 1, 1, expected.length).setValues([expected]);
+      }
+    }
+  }
+  ensureFacultyNameSirSamiullah(ss);
+}
+
+function ensureFacultyNameSirSamiullah(ss) {
+  const userSheet = ss.getSheetByName(SHEET_NAMES.USERS);
+  if (!userSheet || userSheet.getLastRow() <= 1) return;
+  const data = userSheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    const role = String(data[i][4] || '').trim();
+    const fullName = String(data[i][3] || '').trim();
+    if (role === 'Faculty' && (fullName === 'BBA Faculty' || fullName === 'Faculty' || fullName === '')) {
+      userSheet.getRange(i + 1, 4).setValue('Sir Samiullah');
+    }
+  }
+}
+
+function countApprovedLeavesInMonth(leavesSheet, studentId, studentName, semester, targetYearMonth, excludeLeaveId) {
+  if (!leavesSheet || leavesSheet.getLastRow() <= 1) return 0;
+  const data = leavesSheet.getDataRange().getValues();
+  const cleanStuId = String(studentId || '').trim();
+  const cleanStuName = String(studentName || '').trim().toLowerCase();
+  const cleanSem = normalizeSem(semester);
+  const cleanExclude = String(excludeLeaveId || '').trim();
+  let count = 0;
+
+  for (let i = 1; i < data.length; i++) {
+    const rowLeaveId = String(data[i][0] || '').trim();
+    if (cleanExclude && rowLeaveId === cleanExclude) continue;
+    if (String(data[i][8] || '').trim() !== 'Approved') continue;
+
+    const rowStuId = String(data[i][1] || '').trim();
+    const rowStuName = String(data[i][2] || '').trim().toLowerCase();
+    const rowSem = normalizeSem(data[i][3]);
+
+    const sameStudent = (cleanStuId && rowStuId === cleanStuId) ||
+                        (cleanStuName && rowStuName === cleanStuName && rowSem === cleanSem);
+    if (!sameStudent) continue;
+
+    const rowStart = formatDateStr(data[i][4]);
+    const rowEnd = formatDateStr(data[i][5] || data[i][4]);
+    if (rowStart.slice(0, 7) === targetYearMonth || rowEnd.slice(0, 7) === targetYearMonth) count++;
+  }
+  return count;
+}
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureSchemas(ss);
+  if (e && e.parameter && e.parameter.ping === '1') {
+    return jsonResponse({ success: true, status: 'ONLINE', timestamp: getNowDateTimeStr() });
+  }
+  return getAllPortalData(ss);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    ensureSchemas(ss);
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action;
+
+    if (action === 'PING') return jsonResponse({ success: true, status: 'ONLINE', timestamp: getNowDateTimeStr() });
+    if (action === 'GET_ALL') return getAllPortalData(ss);
+
+    if (action === 'SAVE_ATTENDANCE') {
+      const dateStr = formatDateStr(payload.date);
+      const semester = normalizeSem(payload.semester);
+      const records = payload.records || [];
+      const markedBy = String(payload.markedBy || 'Portal').trim();
+      const userRole = String(payload.userRole || '').trim();
+      const canOverrideAttendance = hasExecutiveOrFacultyAuthority(userRole);
+
+      const lockKey = 'locked_' + semester + '_' + dateStr;
+      const lockedByKey = 'lockedBy_' + semester + '_' + dateStr;
+      const currentSettings = getSettingsObject(ss.getSheetByName(SHEET_NAMES.SETTINGS));
+
+      if (!canOverrideAttendance && String(currentSettings[lockKey]) === 'true') {
+        const whoLocked = currentSettings[lockedByKey] || 'CR / Sir Samiullah';
+        return jsonResponse({ success: false, alreadyLocked: true, lockedBy: whoLocked, error: 'Attendance for Semester ' + semester + ' on ' + dateStr + ' has already been marked and locked by ' + whoLocked + '.' });
+      }
+
+      const sheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
+      const lastRow = sheet.getLastRow();
+      const existingRowMap = {};
+      if (lastRow > 1) {
+        const vals = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+        for (let i = 0; i < vals.length; i++) {
+          if (formatDateStr(vals[i][0]) === dateStr && normalizeSem(vals[i][1]) === semester) {
+            existingRowMap[String(vals[i][2]).trim()] = i + 2;
+          }
+        }
+      }
+
+      const rowsToAppend = [];
+      records.forEach(r => {
+        const sid = String(r.studentId).trim();
+        const st = String(r.status || 'P').trim();
+        const existingRowIdx = existingRowMap[sid];
+        if (existingRowIdx) sheet.getRange(existingRowIdx, 2, 1, 4).setValues([[semester, sid, st, markedBy]]);
+        else rowsToAppend.push([dateStr, semester, sid, st, markedBy]);
+      });
+      if (rowsToAppend.length > 0) sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAppend.length, 5).setValues(rowsToAppend);
+
+      const stamp = markedBy + ' (' + getNowDateTimeStr() + ')';
+      setSettingKeyValue(ss, lockKey, 'true');
+      setSettingKeyValue(ss, lockedByKey, stamp);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true, savedCount: records.length, date: dateStr, semester: semester, lockedBy: stamp });
+    }
+
+    if (action === 'SAVE_STUDENT') {
+      const s = payload.student;
+      const sheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
+      const data = sheet.getDataRange().getValues();
+      const cleanName = String(s.Name || '').trim().toLowerCase();
+      const cleanFather = String(s.FatherName || '').trim().toLowerCase();
+      const cleanSem = normalizeSem(s.Semester || 'II');
+      let foundRow = -1, finalStudentId = s.StudentID;
+
+      for (let i = 1; i < data.length; i++) {
+        const rowId = String(data[i][0]).trim();
+        if (rowId === String(s.StudentID).trim() || (cleanName && String(data[i][5]).trim().toLowerCase() === cleanName && String(data[i][6]).trim().toLowerCase() === cleanFather && normalizeSem(data[i][8]) === cleanSem)) {
+          foundRow = i + 1;
+          finalStudentId = rowId;
+          break;
+        }
+      }
+      const sno = foundRow > 0 ? (data[foundRow - 1][1] || (foundRow - 1)) : data.length;
+      const rowVals = [finalStudentId, sno, String(s.GRNO || '').trim(), String(s.SeatNo || '').trim(), String(s.EnrolmentNo || '').trim(), String(s.Name || '').trim(), String(s.FatherName || '').trim(), String(s.Gender || 'M').trim(), cleanSem, String(s.Status || 'Active').trim()];
+      if (foundRow > 0) sheet.getRange(foundRow, 1, 1, 10).setValues([rowVals]);
+      else sheet.appendRow(rowVals);
+      deduplicateStudentsSheet(sheet);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true, studentId: finalStudentId });
+    }
+
+    if (action === 'DELETE_STUDENT') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
+      const data = sheet.getDataRange().getValues();
+      const targetId = String(payload.studentId || '').trim();
+      for (let i = data.length - 1; i >= 1; i--) if (String(data[i][0]).trim() === targetId) sheet.deleteRow(i + 1);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'DEDUPLICATE_STUDENTS') {
+      const removed = deduplicateStudentsSheet(ss.getSheetByName(SHEET_NAMES.STUDENTS));
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true, removedCount: removed });
+    }
+
+    if (action === 'SUBMIT_LEAVE') {
+      const lv = payload.leave;
+      const cleanStart = formatDateStr(lv.StartDate);
+      const cleanEnd = formatDateStr(lv.EndDate || lv.StartDate);
+      let resolvedStuId = String(lv.StudentID || '').trim();
+      let resolvedStuName = String(lv.StudentName || '').trim();
+      let resolvedSem = normalizeSem(lv.Semester);
+
+      const stuSheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
+      if (stuSheet && stuSheet.getLastRow() > 1 && resolvedStuId) {
+        const stuData = stuSheet.getDataRange().getValues();
+        for (let i = 1; i < stuData.length; i++) {
+          if (String(stuData[i][0]).trim() === resolvedStuId) {
+            resolvedStuName = String(stuData[i][5] || resolvedStuName).trim();
+            resolvedSem = normalizeSem(stuData[i][8] || resolvedSem);
+            break;
+          }
+        }
+      }
+
+      const sheet = ss.getSheetByName(SHEET_NAMES.LEAVES);
+      const startMonth = cleanStart.slice(0, 7);
+      const endMonth = cleanEnd.slice(0, 7);
+      const startMonthApproved = countApprovedLeavesInMonth(sheet, resolvedStuId, resolvedStuName, resolvedSem, startMonth, '');
+      const endMonthApproved = (endMonth !== startMonth) ? countApprovedLeavesInMonth(sheet, resolvedStuId, resolvedStuName, resolvedSem, endMonth, '') : startMonthApproved;
+
+      if (startMonthApproved >= 2 || endMonthApproved >= 2) {
+        return jsonResponse({ success: false, limitExceeded: true, error: 'Leave cannot be submitted: You have already reached the maximum limit of 2 approved leaves for this month. Please communicate directly with your CR or the Student Council.' });
+      }
+
+      let attachmentUrl = lv.AttachmentUrl || '';
+      if (lv.base64Data && lv.fileName) {
+        try {
+          const mainFolder = getOrCreateFolder(DRIVE_MAIN_FOLDER);
+          const attFolder = getOrCreateSubFolder(mainFolder, 'Leave_Attachments');
+          const driveFile = attFolder.createFile(Utilities.newBlob(Utilities.base64Decode(lv.base64Data), lv.mimeType || 'image/jpeg', lv.LeaveID + '_' + lv.fileName));
+          driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+          attachmentUrl = 'https://drive.google.com/file/d/' + driveFile.getId() + '/view';
+        } catch (fileErr) { attachmentUrl = ''; }
+      }
+
+      const submittedTimestamp = lv.SubmittedAt && String(lv.SubmittedAt).includes(':') ? String(lv.SubmittedAt).trim() : getNowDateTimeStr();
+      const data = sheet.getDataRange().getValues();
+      let exists = false;
+      for (let i = 1; i < data.length; i++) if (String(data[i][0]).trim() === String(lv.LeaveID).trim()) { exists = true; break; }
+      if (!exists) {
+        sheet.appendRow([String(lv.LeaveID).trim(), resolvedStuId, resolvedStuName, resolvedSem, cleanStart, cleanEnd, String(lv.Reason || '').trim(), attachmentUrl, 'Pending', '', '', submittedTimestamp]);
+      }
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true, leaveId: lv.LeaveID, studentName: resolvedStuName, semester: resolvedSem, startDate: cleanStart, endDate: cleanEnd, attachmentUrl: attachmentUrl, submittedAt: submittedTimestamp });
+    }
+
+    if (action === 'DECIDE_LEAVE' || action === 'REVOKE_LEAVE') {
+      const leaveId = String(payload.leaveId || '').trim();
+      const status = action === 'REVOKE_LEAVE' ? 'Revoked' : String(payload.status || 'Approved').trim();
+      const remarks = String(payload.remarks || (action === 'REVOKE_LEAVE' ? 'Approved leave revoked' : '')).trim();
+      const actionBy = String(payload.actionBy || 'Admin').trim();
+      const userRole = String(payload.userRole || '').trim();
+      const fullLeaveObj = payload.fullLeaveObj || null;
+
+      if (userRole && !hasExecutiveOrFacultyAuthority(userRole)) {
+        return jsonResponse({ success: false, error: 'Access Denied: Only HOD (Sir Faisal), President, and Sir Samiullah are authorized to approve, decline, or revoke leaves.' });
+      }
+
+      const sheet = ss.getSheetByName(SHEET_NAMES.LEAVES);
+      const data = sheet.getDataRange().getValues();
+      let foundRowIdx = -1, rowStartDate = '', rowEndDate = '', rowStudentId = String(payload.studentId || '').trim(), rowStudentName = fullLeaveObj ? String(fullLeaveObj.StudentName || '').trim() : '', rowSem = normalizeSem(payload.semester || '');
+
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]).trim() === leaveId) {
+          foundRowIdx = i + 1;
+          rowStudentId = rowStudentId || String(data[i][1]).trim();
+          rowStudentName = rowStudentName || String(data[i][2]).trim();
+          rowSem = rowSem || normalizeSem(data[i][3]);
+          rowStartDate = formatDateStr(data[i][4]);
+          rowEndDate = formatDateStr(data[i][5]);
+          break;
+        }
+      }
+
+      if (foundRowIdx === -1 && fullLeaveObj) {
+        rowStartDate = formatDateStr(fullLeaveObj.StartDate);
+        rowEndDate = formatDateStr(fullLeaveObj.EndDate || fullLeaveObj.StartDate);
+        rowStudentId = rowStudentId || String(fullLeaveObj.StudentID || '').trim();
+        rowStudentName = rowStudentName || String(fullLeaveObj.StudentName || '').trim();
+        rowSem = rowSem || normalizeSem(fullLeaveObj.Semester);
+      }
+
+      if (status === 'Approved' && rowStartDate) {
+        const sMonth = rowStartDate.slice(0, 7);
+        const eMonth = (rowEndDate || rowStartDate).slice(0, 7);
+        const sCount = countApprovedLeavesInMonth(sheet, rowStudentId, rowStudentName, rowSem, sMonth, leaveId);
+        const eCount = (eMonth !== sMonth) ? countApprovedLeavesInMonth(sheet, rowStudentId, rowStudentName, rowSem, eMonth, leaveId) : sCount;
+        if (sCount >= 2 || eCount >= 2) {
+          return jsonResponse({ success: false, limitExceeded: true, error: 'Cannot approve: ' + (rowStudentName || 'This student') + ' already has 2 approved leaves in this calendar month.' });
+        }
+      }
+
+      if (foundRowIdx > 0) {
+        sheet.getRange(foundRowIdx, 5, 1, 2).setValues([[rowStartDate, rowEndDate]]);
+        sheet.getRange(foundRowIdx, 9, 1, 3).setValues([[status, remarks, actionBy]]);
+      } else if (fullLeaveObj) {
+        const subAt = fullLeaveObj.SubmittedAt && String(fullLeaveObj.SubmittedAt).includes(':') ? String(fullLeaveObj.SubmittedAt) : getNowDateTimeStr();
+        sheet.appendRow([fullLeaveObj.LeaveID, rowStudentId, rowStudentName, rowSem, rowStartDate, rowEndDate, fullLeaveObj.Reason || '', fullLeaveObj.AttachmentUrl || '', status, remarks, actionBy, subAt]);
+      }
+
+      removeLeaveAttendanceEntries(ss, leaveId, rowStudentId, rowStartDate, rowEndDate);
+
+      if (status === 'Approved' && rowStudentId) {
+        const safeDatesList = buildSafeDateRange(rowStartDate, rowEndDate, payload.datesList);
+        const attSheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
+        const attLastRow = attSheet.getLastRow();
+        const existingDates = new Set();
+        if (attLastRow > 1) {
+          const attData = attSheet.getRange(2, 1, attLastRow - 1, 5).getValues();
+          for (let i = 0; i < attData.length; i++) {
+            if (String(attData[i][2]).trim() === String(rowStudentId).trim()) {
+              const rDate = formatDateStr(attData[i][0]);
+              if (safeDatesList.indexOf(rDate) !== -1) {
+                attSheet.getRange(i + 2, 4, 1, 2).setValues([['L', 'Approved Leave (' + leaveId + ')']]);
+                existingDates.add(rDate);
+              }
+            }
+          }
+        }
+        const newLeaveRows = [];
+        safeDatesList.forEach(d => { if (!existingDates.has(d)) newLeaveRows.push([d, rowSem, rowStudentId, 'L', 'Approved Leave (' + leaveId + ')']); });
+        if (newLeaveRows.length > 0) attSheet.getRange(attSheet.getLastRow() + 1, 1, newLeaveRows.length, 5).setValues(newLeaveRows);
+      }
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true, leaveId: leaveId, status: status });
+    }
+
+    if (action === 'DELETE_LEAVE') {
+      if (payload.userRole && !hasExecutiveOrFacultyAuthority(payload.userRole)) return jsonResponse({ success: false, error: 'Access Denied' });
+      const sheet = ss.getSheetByName(SHEET_NAMES.LEAVES);
+      const data = sheet.getDataRange().getValues();
+      const idSet = new Set((payload.leaveIds || [payload.leaveId]).map(x => String(x).trim()));
+      for (let i = data.length - 1; i >= 1; i--) {
+        const lid = String(data[i][0]).trim();
+        if (idSet.has(lid)) {
+          removeLeaveAttendanceEntries(ss, lid, String(data[i][1]).trim(), formatDateStr(data[i][4]), formatDateStr(data[i][5]));
+          sheet.deleteRow(i + 1);
+        }
+      }
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'SAVE_USER') {
+      const u = payload.user;
+      const sheet = ss.getSheetByName(SHEET_NAMES.USERS);
+      const data = sheet.getDataRange().getValues();
+      let foundRow = -1;
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]).trim() === String(u.UserID).trim() || String(data[i][1]).trim().toLowerCase() === String(u.Username).trim().toLowerCase()) { foundRow = i + 1; break; }
+      }
+      const assignedSem = u.AssignedSemester === 'ALL' ? 'ALL' : normalizeSem(u.AssignedSemester);
+      const fullName = (u.Role === 'Faculty' && (!u.FullName || u.FullName === 'BBA Faculty')) ? 'Sir Samiullah' : u.FullName;
+      const rowVals = [u.UserID, u.Username, u.Password, fullName, u.Role, assignedSem || 'ALL', getNowDateTimeStr()];
+      if (foundRow > 0) sheet.getRange(foundRow, 1, 1, 7).setValues([rowVals]);
+      else sheet.appendRow(rowVals);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'DELETE_USER') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.USERS);
+      const data = sheet.getDataRange().getValues();
+      for (let i = data.length - 1; i >= 1; i--) if (String(data[i][0]).trim() === String(payload.userId).trim()) sheet.deleteRow(i + 1);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'UPLOAD_FILE') {
+      const { fileName, mimeType, base64Data, category, description, uploadedBy } = payload;
+      const catFolder = getOrCreateSubFolder(getOrCreateFolder(DRIVE_MAIN_FOLDER), category || 'General');
+      const driveFile = catFolder.createFile(Utilities.newBlob(Utilities.base64Decode(base64Data), mimeType || 'application/octet-stream', fileName));
+      driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const fileId = 'FILE-' + new Date().getTime();
+      const driveId = driveFile.getId();
+      const viewUrl = 'https://drive.google.com/file/d/' + driveId + '/view';
+      const downloadUrl = 'https://drive.google.com/uc?export=download&id=' + driveId;
+      ss.getSheetByName(SHEET_NAMES.FILES).appendRow([fileId, fileName, category, description || '', viewUrl, downloadUrl, driveId, uploadedBy, formatDateStr(new Date())]);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true, fileId, viewUrl, downloadUrl });
+    }
+
+    if (action === 'DELETE_FILE') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.FILES);
+      const data = sheet.getDataRange().getValues();
+      for (let i = data.length - 1; i >= 1; i--) {
+        if (String(data[i][0]).trim() === String(payload.fileId).trim()) {
+          try { DriveApp.getFileById(data[i][6]).setTrashed(true); } catch (err) {}
+          sheet.deleteRow(i + 1);
+          break;
+        }
+      }
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'SAVE_SETTINGS') {
+      const settingsObj = payload.settings || {};
+      Object.keys(settingsObj).forEach(k => setSettingKeyValue(ss, k, String(settingsObj[k])));
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'PROMOTE_SEMESTER') {
+      const fromSem = normalizeSem(payload.fromSem);
+      const toSem = payload.toSem === 'Graduated' ? 'Graduated' : normalizeSem(payload.toSem);
+      const sheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
+      const data = sheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (normalizeSem(data[i][8]) === fromSem) {
+          sheet.getRange(i + 1, 9).setValue(toSem);
+          if (toSem === 'Graduated') sheet.getRange(i + 1, 10).setValue('Alumni');
+        }
+      }
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+
+    if (action === 'SEED_MASTER_DATA') {
+      const stuSheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
+      stuSheet.clearContents();
+      stuSheet.appendRow(SCHEMAS[SHEET_NAMES.STUDENTS]);
+      const stuRows = payload.students.map(s => [s.id, s.sno, s.gr || '', s.seat || '', s.enr || '', s.name, s.fname || '', s.gen || '', normalizeSem(s.sem), 'Active']);
+      if (stuRows.length > 0) stuSheet.getRange(2, 1, stuRows.length, 10).setValues(stuRows);
+
+      const attSheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
+      attSheet.clearContents();
+      attSheet.appendRow(SCHEMAS[SHEET_NAMES.ATTENDANCE]);
+      const dates = payload.dates, attRows = [];
+      payload.students.forEach(s => {
+        const cleanS = normalizeSem(s.sem);
+        for (let i = 0; i < dates.length; i++) {
+          const code = s.att[i];
+          if (code && code !== '-') attRows.push([dates[i], cleanS, s.id, (code === 'N') ? 'NC' : code, 'System Import']);
+        }
+      });
+      if (attRows.length > 0) attSheet.getRange(2, 1, attRows.length, 5).setValues(attRows);
+      SpreadsheetApp.flush();
+      return jsonResponse({ success: true });
+    }
+    return jsonResponse({ success: false, error: 'Unknown action: ' + action });
+  } catch (err) {
+    return jsonResponse({ success: false, error: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function removeLeaveAttendanceEntries(ss, leaveId, studentId, startDateStr, endDateStr) {
+  const attSheet = ss.getSheetByName(SHEET_NAMES.ATTENDANCE);
+  if (!attSheet || attSheet.getLastRow() <= 1) return;
+  const data = attSheet.getDataRange().getValues();
+  const tag = 'Approved Leave (' + String(leaveId).trim() + ')';
+  const dateSet = new Set(buildSafeDateRange(startDateStr, endDateStr, []));
+  for (let i = data.length - 1; i >= 1; i--) {
+    const rDate = formatDateStr(data[i][0]), rStu = String(data[i][2]).trim(), rStatus = String(data[i][3]).trim(), rMarkedBy = String(data[i][4]).trim();
+    if ((leaveId && rMarkedBy.indexOf(tag) !== -1) || (studentId && rStu === String(studentId).trim() && rStatus === 'L' && rMarkedBy.indexOf('Approved Leave') !== -1 && dateSet.has(rDate))) {
+      attSheet.deleteRow(i + 1);
+    }
+  }
+}
+
+function formatDateStr(d) {
+  if (!d) return '';
+  if (Object.prototype.toString.call(d) === '[object Date]') return isNaN(d.getTime()) ? '' : Utilities.formatDate(d, 'Asia/Karachi', 'yyyy-MM-dd');
+  const s = String(d).trim();
+  const ymd = s.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})/);
+  if (ymd) return ymd[1] + '-' + ('0' + ymd[2]).slice(-2) + '-' + ('0' + ymd[3]).slice(-2);
+  const dmy = s.match(/^(\\d{1,2})[-/](\\d{1,2})[-/](\\d{4})/);
+  if (dmy) {
+    const p1 = parseInt(dmy[1], 10), p2 = parseInt(dmy[2], 10);
+    return dmy[3] + '-' + ('0' + (p2 > 12 ? p1 : p2)).slice(-2) + '-' + ('0' + (p2 > 12 ? p2 : p1)).slice(-2);
+  }
+  const dt = new Date(s);
+  return isNaN(dt.getTime()) ? s : Utilities.formatDate(dt, 'Asia/Karachi', 'yyyy-MM-dd');
+}
+
+function buildSafeDateRange(startStr, endStr, fallbackList) {
+  const sClean = formatDateStr(startStr), eClean = formatDateStr(endStr || startStr);
+  const sMatch = sClean.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/), eMatch = eClean.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if (sMatch && eMatch) {
+    const sUtc = Date.UTC(parseInt(sMatch[1], 10), parseInt(sMatch[2], 10) - 1, parseInt(sMatch[3], 10));
+    const eUtc = Date.UTC(parseInt(eMatch[1], 10), parseInt(eMatch[2], 10) - 1, parseInt(eMatch[3], 10));
+    const diffDays = Math.round((eUtc - sUtc) / 86400000);
+    if (diffDays >= 0 && diffDays <= 14) {
+      const out = [];
+      for (let d = 0; d <= diffDays; d++) {
+        const cur = new Date(sUtc + d * 86400000);
+        out.push(cur.getUTCFullYear() + '-' + ('0' + (cur.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + cur.getUTCDate()).slice(-2));
+      }
+      return out;
+    }
+  }
+  if (Array.isArray(fallbackList) && fallbackList.length > 0 && fallbackList.length <= 15) return fallbackList.map(x => formatDateStr(x)).filter(Boolean);
+  return sClean ? [sClean] : [];
+}
+
+function deduplicateStudentsSheet(sheet) {
+  if (!sheet || sheet.getLastRow() <= 2) return 0;
+  const data = sheet.getDataRange().getValues();
+  const seen = new Set();
+  let removed = 0;
+  for (let i = 1; i < data.length; i++) {
+    const normSem = normalizeSem(data[i][8]);
+    if (String(data[i][8]) !== normSem) sheet.getRange(i + 1 - removed, 9).setValue(normSem);
+    const key = [String(data[i][5] || '').trim().toLowerCase(), String(data[i][6] || '').trim().toLowerCase(), normSem].join('|');
+    if (seen.has(key)) { sheet.deleteRow(i + 1 - removed); removed++; }
+    else seen.add(key);
+  }
+  return removed;
+}
+
+function setSettingKeyValue(ss, key, val) {
+  const sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) if (String(data[i][0]) === String(key)) { sheet.getRange(i + 1, 2).setValue(String(val)); return; }
+  sheet.appendRow([String(key), String(val)]);
+}
+
+function getAllPortalData(ss) {
+  const stuSheet = ss.getSheetByName(SHEET_NAMES.STUDENTS);
+  deduplicateStudentsSheet(stuSheet);
+  return jsonResponse({
+    success: true, serverTime: getNowDateTimeStr(),
+    users: sheetToObjects(ss.getSheetByName(SHEET_NAMES.USERS)),
+    students: sheetToObjects(stuSheet),
+    attendance: sheetToObjects(ss.getSheetByName(SHEET_NAMES.ATTENDANCE)),
+    leaves: sheetToObjects(ss.getSheetByName(SHEET_NAMES.LEAVES)),
+    files: sheetToObjects(ss.getSheetByName(SHEET_NAMES.FILES)),
+    settings: getSettingsObject(ss.getSheetByName(SHEET_NAMES.SETTINGS))
+  });
+}
+
+function sheetToObjects(sheet) {
+  if (!sheet || sheet.getLastRow() <= 1) return [];
+  const data = sheet.getDataRange().getValues(), headers = data[0], rows = [];
+  for (let i = 1; i < data.length; i++) {
+    if (!data[i][0] && !data[i][2]) continue;
+    let obj = {};
+    for (let j = 0; j < headers.length; j++) {
+      let val = data[i][j], h = headers[j];
+      if ((h === 'Date' || h === 'StartDate' || h === 'EndDate') && val) val = formatDateStr(val);
+      else if (h === 'SubmittedAt' && val) val = formatDateTimePreserve(val);
+      else if (h === 'Semester' && val) val = normalizeSem(val);
+      obj[h] = val;
+    }
+    if (obj.LeaveID && !obj.Status) obj.Status = 'Pending';
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function getSettingsObject(sheet) {
+  const obj = {};
+  if (!sheet || sheet.getLastRow() <= 1) return obj;
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) if (data[i][0]) obj[data[i][0]] = data[i][1];
+  return obj;
+}
+
+function formatDateTimePreserve(d) {
+  if (!d) return '';
+  if (typeof d === 'string' && (d.includes('AM') || d.includes('PM') || d.includes(':'))) return d.trim();
+  const dt = new Date(d);
+  return isNaN(dt.getTime()) ? String(d) : Utilities.formatDate(dt, 'Asia/Karachi', 'yyyy-MM-dd hh:mm a');
+}
+
+function getOrCreateFolder(folderName) {
+  const iter = DriveApp.getFoldersByName(folderName);
+  return iter.hasNext() ? iter.next() : DriveApp.createFolder(folderName);
+}
+
+function getOrCreateSubFolder(parent, subName) {
+  const iter = parent.getFoldersByName(subName);
+  return iter.hasNext() ? iter.next() : parent.createFolder(subName);
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
 
     // NORMALIZE SEMESTER ('6' -> 'VI', 'sem vi' -> 'VI', etc.)
     function normalizeSem(sem) {
@@ -941,7 +1664,7 @@
       return `${datePart} ${strHours}:${minutes} ${ampm}`;
     }
 
-    // SAFE UTC DATE RANGE GENERATOR (Prevents timezone shifts and runaway 10-day leave bugs)
+    // SAFE UTC DATE RANGE GENERATOR
     function getDatesBetween(startStr, endStr) {
       const sClean = normalizeDateStr(startStr);
       const eClean = normalizeDateStr(endStr || startStr);
@@ -964,6 +1687,28 @@
         arr.push(`${y}-${m}-${d}`);
       }
       return arr;
+    }
+
+    // COUNT APPROVED LEAVES FOR A STUDENT IN A GIVEN CALENDAR MONTH (YYYY-MM)
+    // Only 'Approved' leaves count; 'Rejected' and 'Revoked' do NOT count.
+    function getApprovedLeavesCountForMonth(studentId, studentName, semester, yearMonth, excludeLeaveId) {
+      const cleanId = String(studentId || '').trim();
+      const cleanName = String(studentName || '').trim().toLowerCase();
+      const cleanSem = normalizeSem(semester);
+      const cleanExclude = String(excludeLeaveId || '').trim();
+
+      return STATE.leaves.filter(lv => {
+        if (cleanExclude && String(lv.LeaveID).trim() === cleanExclude) return false;
+        if (lv.Status !== 'Approved') return false;
+
+        const sameStudent = (cleanId && String(lv.StudentID).trim() === cleanId) ||
+                            (cleanName && String(lv.StudentName).trim().toLowerCase() === cleanName && normalizeSem(lv.Semester) === cleanSem);
+        if (!sameStudent) return false;
+
+        const sYM = normalizeDateStr(lv.StartDate).slice(0, 7);
+        const eYM = normalizeDateStr(lv.EndDate || lv.StartDate).slice(0, 7);
+        return (sYM === yearMonth || eYM === yearMonth);
+      }).length;
     }
 
     function compressFileIfImage(file) {
@@ -999,7 +1744,7 @@
       });
     }
 
-    // OFFICIAL ACCOUNTS (BBA Faculty Updated to Sir Samiullah)
+    // OFFICIAL ACCOUNTS
     const DEFAULT_USERS = [
       { UserID: 'USR-001', Username: 'faisal.hod', Password: 'faisal786', FullName: 'Sir Faisal (HOD / Coordinator)', Role: 'Sir Faisal', AssignedSemester: 'ALL' },
       { UserID: 'USR-002', Username: 'jarar.pres', Password: 'jarar99', FullName: 'M. Jarar Ali Khadim (President)', Role: 'President', AssignedSemester: 'ALL' },
@@ -1109,11 +1854,10 @@
       settings: {
         redZoneThreshold: 75,
         academicSession: 'Fall 2026',
-        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v15 Active.'
+        announcement: 'Welcome to the Official APDC BBA Portal — Live Server v16 Active.'
       }
     };
 
-    // Upgrade any cached "BBA Faculty Member" name to "Sir Samiullah"
     function sanitizeFacultyDisplayNames(usersArr) {
       (usersArr || []).forEach(u => {
         if (u && (u.Role === 'Faculty' || String(u.Username || '').toLowerCase() === 'bba.faculty')) {
@@ -1125,7 +1869,6 @@
       return usersArr;
     }
 
-    // CHECK IF CURRENT USER HAS ATTENDANCE OVERRIDE & LEAVE DECISION AUTHORITY (SIR FAISAL, PRESIDENT, SIR SAMIULLAH)
     function hasExecutiveOrFacultyAuthority(role) {
       return (role === 'Sir Faisal' || role === 'President' || role === 'Faculty' || role === 'Sir Samiullah');
     }
@@ -1179,7 +1922,6 @@
       return clean;
     }
 
-    // DUAL-CHANNEL LEAVE SYNC HELPER
     function mergeDualChannelLeaves(cloudLeavesArray, settingsObj) {
       const map = new Map();
       let backupArr = [];
@@ -1240,7 +1982,7 @@
       document.getElementById('manLvStart').value = today;
       document.getElementById('manLvEnd').value = today;
 
-      const saved = localStorage.getItem('APDC_PORTAL_V15') || localStorage.getItem('APDC_PORTAL_V14') || localStorage.getItem('APDC_PORTAL_V13');
+      const saved = localStorage.getItem('APDC_PORTAL_V16') || localStorage.getItem('APDC_PORTAL_V15') || localStorage.getItem('APDC_PORTAL_V14');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -1257,7 +1999,7 @@
       } else {
         loadFromEmbeddedSeed();
       }
-      populateLeaveStudentDropdown();
+      populateLeaveStudentDropdown(false);
       populateManualLeaveStudents();
       await fetchCloudData();
     }
@@ -1279,7 +2021,6 @@
       return ok;
     }
 
-    // MULTI-ACCOUNT SAFE FETCH
     async function fetchCloudData() {
       if (!navigator.onLine) {
         setServerConnectionUI('OFFLINE');
@@ -1335,7 +2076,8 @@
           if (Array.isArray(data.files)) STATE.files = data.files;
 
           saveLocalState();
-          populateLeaveStudentDropdown();
+          // Preserve current dropdown selection when refreshing in background!
+          populateLeaveStudentDropdown(false);
           populateManualLeaveStudents();
           setServerConnectionUI('CONNECTED');
           if (STATE.currentUser) refreshAllViews();
@@ -1440,7 +2182,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem('APDC_PORTAL_V15', JSON.stringify({
+      localStorage.setItem('APDC_PORTAL_V16', JSON.stringify({
         users: STATE.users,
         students: STATE.students,
         attendance: STATE.attendance,
@@ -1483,15 +2225,30 @@
       document.getElementById('lvReceiptBox').classList.add('hidden');
       document.getElementById('lvSubmitErrorBox').classList.add('hidden');
       document.getElementById('publicLeaveForm').classList.remove('hidden');
-      populateLeaveStudentDropdown();
+      if (mode === 'apply') {
+        populateLeaveStudentDropdown(true);
+      }
     }
 
-    function populateLeaveStudentDropdown() {
+    // BUG FIX #2: Explicitly use StudentID as <option value> + explicit placeholder + preserve selection on background sync
+    function populateLeaveStudentDropdown(resetSelection) {
       const sem = normalizeSem(document.getElementById('lvApplySem').value);
       const select = document.getElementById('lvApplyNameSelect');
       if (!select) return;
-      const list = STATE.students.filter(s => normalizeSem(s.Semester) === sem && s.Status !== 'Alumni');
-      select.innerHTML = list.map(s => `<option value="${s.StudentID}|${s.Name}">${s.Name} (S/O, D/O: ${s.FatherName})</option>`).join('');
+
+      const prevSelectedId = resetSelection ? '' : String(select.value || '').trim();
+      const list = STATE.students
+        .filter(s => normalizeSem(s.Semester) === sem && s.Status !== 'Alumni')
+        .sort((a, b) => String(a.Name).localeCompare(String(b.Name)));
+
+      select.innerHTML = `<option value="">-- Select Your Full Name --</option>` +
+        list.map(s => `<option value="${s.StudentID}">${s.Name} (S/O, D/O: ${s.FatherName})</option>`).join('');
+
+      if (prevSelectedId && list.some(s => String(s.StudentID) === prevSelectedId)) {
+        select.value = prevSelectedId;
+      } else {
+        select.value = '';
+      }
     }
 
     async function handlePublicLeaveSubmit(e) {
@@ -1499,24 +2256,59 @@
       const errBox = document.getElementById('lvSubmitErrorBox');
       errBox.classList.add('hidden');
 
-      const sem = normalizeSem(document.getElementById('lvApplySem').value);
-      const rawStu = document.getElementById('lvApplyNameSelect').value;
-      const [stuId, stuName] = rawStu.split('|');
+      const selectedStuId = String(document.getElementById('lvApplyNameSelect').value || '').trim();
+      if (!selectedStuId) {
+        errBox.textContent = "Please select your full name from the dropdown list before submitting.";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      // Resolve authoritative student object directly by StudentID
+      const studentObj = STATE.students.find(s => String(s.StudentID).trim() === selectedStuId);
+      if (!studentObj) {
+        errBox.textContent = "Selected student record could not be verified. Please re-select your name and try again.";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const stuId = String(studentObj.StudentID).trim();
+      const stuName = String(studentObj.Name).trim();
+      const sem = normalizeSem(studentObj.Semester);
+
       const startDate = normalizeDateStr(document.getElementById('lvApplyStart').value);
       const endDate = normalizeDateStr(document.getElementById('lvApplyEnd').value);
       const reason = document.getElementById('lvApplyReason').value.trim();
       const fileInput = document.getElementById('lvApplyFile');
 
       if (endDate < startDate) {
-        alert("End Date cannot be earlier than Start Date.");
+        errBox.textContent = "End Date cannot be earlier than Start Date.";
+        errBox.classList.remove('hidden');
         return;
       }
 
       const btn = document.getElementById('lvSubmitBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving to Live Server...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking Leave Quota & Saving...';
 
+      // Sync latest leaves from cloud without overwriting the user's selected StudentID
       await fetchCloudData();
+      document.getElementById('lvApplyNameSelect').value = stuId;
+
+      // REQUIREMENT #1: Enforce max 2 APPROVED leaves per calendar month (Rejected/Revoked do not count)
+      const startMonth = startDate.slice(0, 7);
+      const endMonth = endDate.slice(0, 7);
+      const approvedStartMonth = getApprovedLeavesCountForMonth(stuId, stuName, sem, startMonth, '');
+      const approvedEndMonth = (endMonth !== startMonth)
+        ? getApprovedLeavesCountForMonth(stuId, stuName, sem, endMonth, '')
+        : approvedStartMonth;
+
+      if (approvedStartMonth >= 2 || approvedEndMonth >= 2) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request';
+        errBox.innerHTML = `<i class="fa-solid fa-ban mr-1"></i> Leave cannot be put: <strong>${stuName}</strong> already has <strong>2 approved leaves</strong> in this calendar month. Please communicate directly with your <strong>CR or Student Council</strong>.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
 
       const leaveId = 'APDC-LV-' + Math.floor(1000 + Math.random() * 9000);
       const nowDateTimeStr = getTodayDateTimeString();
@@ -1552,9 +2344,19 @@
 
       const resp = await callBackend({ action: 'SUBMIT_LEAVE', leave: leaveObj });
 
+      if (resp && resp.limitExceeded) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> Submit Leave Request';
+        errBox.innerHTML = `<i class="fa-solid fa-ban mr-1"></i> ${resp.error}`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
       const finalTimestamp = (resp && resp.submittedAt) ? resp.submittedAt : nowDateTimeStr;
+      const finalStuName = (resp && resp.studentName) ? resp.studentName : stuName;
       const localCopy = {
         ...leaveObj,
+        StudentName: finalStuName,
         SubmittedAt: finalTimestamp,
         AttachmentUrl: (resp && resp.attachmentUrl) || localDataUrl || ''
       };
@@ -1569,15 +2371,18 @@
 
       const todayStr = getTodayDateString();
       document.getElementById('publicLeaveForm').reset();
+      populateLeaveStudentDropdown(true);
       document.getElementById('lvApplyStart').value = todayStr;
       document.getElementById('lvApplyEnd').value = todayStr;
       document.getElementById('publicLeaveForm').classList.add('hidden');
+      document.getElementById('lvGeneratedStudent').textContent = `${finalStuName} (Semester ${sem})`;
       document.getElementById('lvGeneratedCode').textContent = leaveId;
       document.getElementById('lvGeneratedTime').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>Submitted At: ${finalTimestamp}`;
       document.getElementById('lvReceiptBox').classList.remove('hidden');
       document.getElementById('lvTrackInput').value = leaveId;
     }
 
+    // REQUIREMENT #3: Clear Student-Facing Decision & Remarks Box (Why/How Accepted or Declined)
     async function handleTrackLeave(e) {
       e.preventDefault();
       const btn = document.getElementById('trackSubmitBtn');
@@ -1604,13 +2409,13 @@
 
       box.innerHTML = matches.map(lv => {
         let badgeClass = 'bg-amber-100 text-amber-800 border-amber-300';
-        let statusLabel = 'Status: Pending';
+        let statusLabel = 'Status: Pending Review';
         if (lv.Status === 'Approved') {
           badgeClass = 'bg-emerald-100 text-emerald-900 border-emerald-400';
-          statusLabel = 'Status: Approved';
+          statusLabel = 'Status: Accepted / Approved';
         } else if (lv.Status === 'Rejected') {
           badgeClass = 'bg-red-100 text-red-800 border-red-300';
-          statusLabel = 'Status: Rejected';
+          statusLabel = 'Status: Declined / Rejected';
         } else if (lv.Status === 'Revoked') {
           badgeClass = 'bg-slate-200 text-slate-700 border-slate-400';
           statusLabel = 'Status: Revoked';
@@ -1626,10 +2431,36 @@
             </div>
             <div class="font-bold text-slate-900">${lv.StudentName} • Semester ${lv.Semester}</div>
             <div class="text-slate-600">Leave Dates: <strong>${lv.StartDate}</strong> to <strong>${lv.EndDate}</strong> (${dayCount} ${dayCount === 1 ? 'Day' : 'Days'})</div>
+            <div class="text-slate-600">Your Reason: <span class="italic text-slate-700">"${lv.Reason}"</span></div>
             <div class="text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>Applied At: <strong>${lv.SubmittedAt || 'N/A'}</strong></div>
-            ${lv.Status === 'Approved' ? `<div class="p-2 bg-emerald-50 text-emerald-800 rounded-lg font-medium border border-emerald-200"><i class="fa-solid fa-check-circle mr-1"></i>Your leave is approved and your attendance is automatically marked as Leave (L) for these dates.</div>` : ''}
-            ${lv.Status === 'Rejected' ? `<div class="p-2.5 bg-red-50 text-red-900 rounded-lg border border-red-200"><strong>Remarks:</strong> ${lv.Remarks || 'Application declined by department.'}</div>` : ''}
-            ${lv.Status === 'Revoked' ? `<div class="p-2.5 bg-slate-100 text-slate-700 rounded-lg border border-slate-300"><strong>Note:</strong> This approved leave was revoked (${lv.Remarks || 'Cancelled'}).</div>` : ''}
+
+            ${lv.Status === 'Pending' ? `
+              <div class="p-2.5 bg-amber-50 text-amber-900 rounded-lg border border-amber-200">
+                <i class="fa-solid fa-hourglass-half mr-1"></i>Your application is awaiting review from HOD (Sir Faisal), President, or Sir Samiullah.
+              </div>
+            ` : ''}
+
+            ${lv.Status === 'Approved' ? `
+              <div class="p-3 bg-emerald-50 text-emerald-950 rounded-lg border border-emerald-300 space-y-1">
+                <div class="font-extrabold text-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i>Accepted & Verified</div>
+                <div><strong>Decision Note:</strong> Approved by ${lv.ActionBy || 'Department Authority'}. Your attendance is automatically marked as <strong>Leave (L)</strong> for ${lv.StartDate} to ${lv.EndDate}.</div>
+              </div>
+            ` : ''}
+
+            ${lv.Status === 'Rejected' ? `
+              <div class="p-3 bg-red-50 text-red-950 rounded-lg border border-red-300 space-y-1">
+                <div class="font-extrabold text-red-800"><i class="fa-solid fa-circle-xmark mr-1"></i>Application Declined</div>
+                <div><strong>Department Remarks:</strong> ${lv.Remarks || 'Application declined by department authority.'}</div>
+                <div class="text-[11px] text-red-700">Reviewed by: ${lv.ActionBy || 'Department Authority'}</div>
+              </div>
+            ` : ''}
+
+            ${lv.Status === 'Revoked' ? `
+              <div class="p-3 bg-slate-100 text-slate-800 rounded-lg border border-slate-300 space-y-1">
+                <div class="font-extrabold"><i class="fa-solid fa-rotate-left mr-1"></i>Previously Approved Leave Revoked</div>
+                <div><strong>Remarks:</strong> ${lv.Remarks || 'Approved leave revoked by department authority.'}</div>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -1647,7 +2478,7 @@
       const sel = document.getElementById('manLvStu');
       if (!sel) return;
       const list = STATE.students.filter(s => normalizeSem(s.Semester) === sem && s.Status !== 'Alumni');
-      sel.innerHTML = list.map(s => `<option value="${s.StudentID}|${s.Name}">${s.Name}</option>`).join('');
+      sel.innerHTML = list.map(s => `<option value="${s.StudentID}">${s.Name}</option>`).join('');
     }
 
     async function handleManualCouncilLeave(e) {
@@ -1658,8 +2489,11 @@
 
       const customId = document.getElementById('manLvId').value.trim().toUpperCase();
       const leaveId = customId || ('APDC-LV-' + Math.floor(1000 + Math.random() * 9000));
-      const sem = normalizeSem(document.getElementById('manLvSem').value);
-      const [stuId, stuName] = document.getElementById('manLvStu').value.split('|');
+      const selectedId = document.getElementById('manLvStu').value;
+      const stuObj = STATE.students.find(s => String(s.StudentID) === String(selectedId));
+      const sem = stuObj ? normalizeSem(stuObj.Semester) : normalizeSem(document.getElementById('manLvSem').value);
+      const stuId = stuObj ? stuObj.StudentID : selectedId;
+      const stuName = stuObj ? stuObj.Name : '';
       const startDate = normalizeDateStr(document.getElementById('manLvStart').value);
       const endDate = normalizeDateStr(document.getElementById('manLvEnd').value);
       const reason = document.getElementById('manLvReason').value.trim();
@@ -1667,6 +2501,14 @@
 
       if (endDate < startDate) {
         alert("End Date cannot be earlier than Start Date.");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server';
+        return;
+      }
+
+      const approvedInMonth = getApprovedLeavesCountForMonth(stuId, stuName, sem, startDate.slice(0, 7), '');
+      if (approvedInMonth >= 2) {
+        alert(`Leave cannot be put: ${stuName} already has 2 approved leaves in this calendar month.`);
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server';
         return;
@@ -1687,11 +2529,17 @@
         SubmittedAt: nowDateTimeStr
       };
 
+      const resp = await callBackend({ action: 'SUBMIT_LEAVE', leave: leaveObj });
+      if (resp && resp.limitExceeded) {
+        alert(resp.error);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plus-circle mr-1"></i> Save Leave to Server';
+        return;
+      }
+
       STATE.leaves.unshift(leaveObj);
       saveLocalState();
       refreshAllViews();
-
-      await callBackend({ action: 'SUBMIT_LEAVE', leave: leaveObj });
       await syncLeavesBackupMirror();
 
       btn.disabled = false;
@@ -1750,11 +2598,11 @@
 
       document.getElementById('nav-dashboard').classList.toggle('hidden', isCR);
       document.getElementById('nav-redzone').classList.toggle('hidden', isCR);
-      document.getElementById('nav-files').classList.toggle('hidden', isCR);
+      // REQUIREMENT #4: CRs now have full view/download access to Dept. Files & Circulars!
+      document.getElementById('nav-files').classList.remove('hidden');
       document.getElementById('nav-leaves').classList.toggle('hidden', !canViewLeavesTab);
       document.getElementById('nav-control').classList.toggle('hidden', !isSuperAdmin);
 
-      // Hide Clear History & Manual Entry buttons if Council (View-Only)
       document.getElementById('btnClearLeaveHistory').classList.toggle('hidden', !canDecideLeaves);
       document.getElementById('btnManualLeaveEntry').classList.toggle('hidden', !canDecideLeaves);
 
@@ -1795,7 +2643,8 @@
     }
 
     function switchMainTab(tab) {
-      if (STATE.currentUser && STATE.currentUser.Role === 'CR' && tab !== 'mark' && tab !== 'sheet') {
+      // CRs can access Mark Attendance, Attendance Register, and Dept. Files & Circulars
+      if (STATE.currentUser && STATE.currentUser.Role === 'CR' && tab !== 'mark' && tab !== 'sheet' && tab !== 'files') {
         tab = 'mark';
       }
 
@@ -1813,13 +2662,21 @@
       });
       refreshAllViews();
 
-      if (tab === 'leaves' || tab === 'mark') {
+      if (tab === 'leaves' || tab === 'mark' || tab === 'files') {
         manualRefreshServer();
       }
     }
 
+    // REQUIREMENT #5: Switch between New Pending Requests sub-tab and Accepted & History (Revoke) sub-tab
+    function switchLeavesSubTab(subId) {
+      ['lv-sub-pending', 'lv-sub-history'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== subId);
+        document.getElementById('sub-' + id).classList.toggle('active', id === subId);
+      });
+    }
+
     function switchControlSubTab(subId) {
-      ['cp-students', 'cp-users', 'cp-files', 'cp-settings'].forEach(id => {
+      ['cp-students', 'cp-users', 'cp-files', 'cp-settings', 'cp-code'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== subId);
         document.getElementById('sub-' + id).classList.toggle('active', id === subId);
       });
@@ -1851,6 +2708,7 @@
       document.getElementById('setAnnouncementInput').value = STATE.settings.announcement || '';
 
       const pendingCount = STATE.leaves.filter(x => x.Status === 'Pending').length;
+      const approvedCount = STATE.leaves.filter(x => x.Status === 'Approved').length;
       const pBadge = document.getElementById('pendingLeavesBadge');
       if (pBadge) {
         pBadge.textContent = pendingCount;
@@ -1858,6 +2716,11 @@
       }
       const statPend = document.getElementById('statPendingLeaves');
       if (statPend) statPend.textContent = pendingCount;
+
+      const subPend = document.getElementById('subTabPendingCount');
+      if (subPend) subPend.textContent = pendingCount;
+      const subApp = document.getElementById('subTabApprovedCount');
+      if (subApp) subApp.textContent = approvedCount;
 
       renderDashboard();
       renderMarkAttendanceList();
@@ -1908,7 +2771,7 @@
       }).join('');
     }
 
-    // 2. RENDER MARK ATTENDANCE (SIR FAISAL, PRESIDENT & SIR SAMIULLAH CAN EDIT/OVERRIDE ANYTIME)
+    // 2. RENDER MARK ATTENDANCE
     function renderMarkAttendanceList() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const isCR = (role === 'CR');
@@ -1927,7 +2790,6 @@
 
       const alreadyMarked = isSemesterDateMarked(sem, date);
       const lockedByWho = getSemesterLockedByInfo(sem, date);
-
       const lockedForCurrentUser = (!canOverride) && alreadyMarked;
 
       const banner = document.getElementById('crLockedBanner');
@@ -2169,12 +3031,74 @@
       `).join('');
     }
 
-    // 5. RENDER LEAVE REQUESTS + DEDICATED APPROVED LEAVES LIST WITH REVOKE BUTTON
+    // 5. RENDER LEAVE REQUESTS (SPLIT INTO SUB-TAB 1: NEW PENDING & SUB-TAB 2: ACCEPTED + HISTORY)
     function renderLeavesManagementTable() {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       const canDecideLeaves = hasExecutiveOrFacultyAuthority(role);
 
-      // Render Dedicated Active Approved Leaves Cards at the top of the tab
+      // --- SUB-TAB 1: NEW / PENDING LEAVE REQUESTS ---
+      const pendingList = STATE.leaves.filter(lv => lv.Status === 'Pending');
+      const pendingTbody = document.getElementById('pendingLeavesTableBody');
+      if (pendingTbody) {
+        if (pendingList.length === 0) {
+          pendingTbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-medium">No new pending leave requests right now.</td></tr>`;
+        } else {
+          pendingTbody.innerHTML = pendingList.map(lv => {
+            const dayCount = getDatesBetween(lv.StartDate, lv.EndDate).length;
+            const monthKey = normalizeDateStr(lv.StartDate).slice(0, 7);
+            const usedInMonth = getApprovedLeavesCountForMonth(lv.StudentID, lv.StudentName, lv.Semester, monthKey, lv.LeaveID);
+            const quotaReached = usedInMonth >= 2;
+
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5">
+                  <div class="font-mono font-bold text-slate-800">${lv.LeaveID}</div>
+                  <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">
+                    <i class="fa-regular fa-clock mr-1"></i>Applied: ${lv.SubmittedAt || 'N/A'}
+                  </div>
+                </td>
+                <td class="p-3.5">
+                  <div class="font-bold text-slate-900">${lv.StudentName}</div>
+                  <div class="text-slate-500">Semester ${normalizeSem(lv.Semester)}</div>
+                </td>
+                <td class="p-3.5">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${quotaReached ? 'bg-red-100 text-red-800 border border-red-300' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">
+                    ${usedInMonth} / 2 Approved (${monthKey})
+                  </span>
+                </td>
+                <td class="p-3.5 font-mono">
+                  <div>${lv.StartDate}</div>
+                  <div class="text-slate-400">to ${lv.EndDate}</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-sans font-bold">${dayCount} ${dayCount === 1 ? 'Day' : 'Days'}</span>
+                </td>
+                <td class="p-3.5 max-w-xs">
+                  <div class="text-slate-800">${lv.Reason}</div>
+                  ${lv.AttachmentUrl ? `<a href="${lv.AttachmentUrl}" target="_blank" class="inline-block mt-1 text-emerald-700 font-bold underline"><i class="fa-solid fa-paperclip mr-1"></i>View Attachment</a>` : ''}
+                </td>
+                <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
+                  ${canDecideLeaves ? `
+                    <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm">
+                      <i class="fa-solid fa-check mr-1"></i> Approve
+                    </button>
+                    <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Rejected')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-sm">
+                      <i class="fa-solid fa-xmark mr-1"></i> Decline
+                    </button>
+                    <button onclick="deleteSingleLeaveRecord('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold" title="Delete Record">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  ` : `
+                    <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
+                      <i class="fa-solid fa-eye mr-1"></i> View Only
+                    </span>
+                  `}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // --- SUB-TAB 2: ACCEPTED LEAVES CARDS (WITH REVOKE) + DECIDED HISTORY ARCHIVE ---
       const approvedList = STATE.leaves.filter(lv => lv.Status === 'Approved');
       const countPill = document.getElementById('approvedLeavesCountPill');
       if (countPill) countPill.textContent = approvedList.length;
@@ -2209,90 +3133,86 @@
         }
       }
 
-      const filter = document.getElementById('leaveStatusFilter').value;
-      const list = STATE.leaves.filter(lv => filter === 'ALL' || lv.Status === filter);
-      const tbody = document.getElementById('leavesTableBody');
+      const histFilter = document.getElementById('leaveHistoryFilter') ? document.getElementById('leaveHistoryFilter').value : 'ALL_DECIDED';
+      const decidedList = STATE.leaves.filter(lv => {
+        if (lv.Status === 'Pending') return false;
+        if (histFilter === 'ALL_DECIDED') return true;
+        return lv.Status === histFilter;
+      });
 
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 font-medium">No leave records found in "${filter}". Click "Refresh" at the top right to check for new submissions.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.map(lv => {
-        let badge = 'bg-amber-100 text-amber-800 border border-amber-300';
-        if (lv.Status === 'Approved') badge = 'bg-emerald-100 text-emerald-900 border border-emerald-400';
-        if (lv.Status === 'Rejected') badge = 'bg-red-100 text-red-800 border border-red-300';
-        if (lv.Status === 'Revoked') badge = 'bg-slate-200 text-slate-700 border border-slate-400';
-
-        const isPending = (lv.Status === 'Pending');
-        const isApproved = (lv.Status === 'Approved');
-        const dayCount = getDatesBetween(lv.StartDate, lv.EndDate).length;
-
-        let actionCellHtml = '';
-        if (canDecideLeaves) {
-          actionCellHtml = `
-            ${isPending ? `
-              <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Approved')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-sm">
-                <i class="fa-solid fa-check mr-1"></i> Approve
-              </button>
-              <button onclick="decideLeaveRequest('${lv.LeaveID}', 'Rejected')" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow-sm">
-                <i class="fa-solid fa-xmark mr-1"></i> Decline
-              </button>
-            ` : isApproved ? `
-              <button onclick="revokeApprovedLeave('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold shadow-sm" title="Revoke Approved Leave & Remove 'L' from Attendance">
-                <i class="fa-solid fa-rotate-left mr-1"></i> Revoke Leave
-              </button>
-            ` : `
-              <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
-                <i class="fa-solid fa-lock mr-1"></i> ${lv.Status}
-              </span>
-            `}
-            <button onclick="deleteSingleLeaveRecord('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold" title="Delete Record Permanently">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          `;
+      const historyTbody = document.getElementById('historyLeavesTableBody');
+      if (historyTbody) {
+        if (decidedList.length === 0) {
+          historyTbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 font-medium">No accepted, rejected, or revoked leave records in this view.</td></tr>`;
         } else {
-          actionCellHtml = `
-            <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
-              <i class="fa-solid fa-eye mr-1"></i> View Only (HOD / Pres / Sir Samiullah)
-            </span>
-          `;
-        }
+          historyTbody.innerHTML = decidedList.map(lv => {
+            let badge = 'bg-emerald-100 text-emerald-900 border border-emerald-400';
+            if (lv.Status === 'Rejected') badge = 'bg-red-100 text-red-800 border border-red-300';
+            if (lv.Status === 'Revoked') badge = 'bg-slate-200 text-slate-700 border border-slate-400';
 
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3.5">
-              <div class="font-mono font-bold text-slate-800">${lv.LeaveID}</div>
-              <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">
-                <i class="fa-regular fa-clock mr-1"></i>Applied: ${lv.SubmittedAt || 'N/A'}
-              </div>
-            </td>
-            <td class="p-3.5">
-              <div class="font-bold text-slate-900">${lv.StudentName}</div>
-              <div class="text-slate-500">Semester ${normalizeSem(lv.Semester)}</div>
-            </td>
-            <td class="p-3.5 font-mono">
-              <div>${lv.StartDate}</div>
-              <div class="text-slate-400">to ${lv.EndDate}</div>
-              <span class="inline-block mt-1 px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-sans font-bold">${dayCount} ${dayCount === 1 ? 'Day' : 'Days'}</span>
-            </td>
-            <td class="p-3.5 max-w-xs">
-              <div class="text-slate-800">${lv.Reason}</div>
-              ${lv.AttachmentUrl ? `<a href="${lv.AttachmentUrl}" target="_blank" class="inline-block mt-1 text-emerald-700 font-bold underline"><i class="fa-solid fa-paperclip mr-1"></i>View Attachment</a>` : ''}
-            </td>
-            <td class="p-3.5">
-              <span class="px-2.5 py-1 rounded-full font-extrabold text-[11px] ${badge}">${lv.Status}</span>
-              ${lv.Remarks ? `<div class="mt-1.5 text-red-700 font-medium">Remarks: "${lv.Remarks}"</div>` : ''}
-            </td>
-            <td class="p-3.5 font-semibold text-slate-700">
-              ${lv.ActionBy ? `<span class="px-2 py-1 bg-slate-100 rounded-lg border text-slate-800">${lv.ActionBy}</span>` : '<span class="text-slate-400 italic">Pending Review</span>'}
-            </td>
-            <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
-              ${actionCellHtml}
-            </td>
-          </tr>
-        `;
-      }).join('');
+            const isApproved = (lv.Status === 'Approved');
+            const dayCount = getDatesBetween(lv.StartDate, lv.EndDate).length;
+
+            let actionCellHtml = '';
+            if (canDecideLeaves) {
+              actionCellHtml = `
+                ${isApproved ? `
+                  <button onclick="revokeApprovedLeave('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold shadow-sm" title="Revoke Approved Leave & Remove 'L' from Attendance">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Revoke Leave
+                  </button>
+                ` : `
+                  <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
+                    <i class="fa-solid fa-lock mr-1"></i> ${lv.Status}
+                  </span>
+                `}
+                <button onclick="deleteSingleLeaveRecord('${lv.LeaveID}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold" title="Delete Record Permanently">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              `;
+            } else {
+              actionCellHtml = `
+                <span class="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-xl font-bold text-[11px] border border-slate-200">
+                  <i class="fa-solid fa-eye mr-1"></i> View Only
+                </span>
+              `;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-3.5">
+                  <div class="font-mono font-bold text-slate-800">${lv.LeaveID}</div>
+                  <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">
+                    <i class="fa-regular fa-clock mr-1"></i>Applied: ${lv.SubmittedAt || 'N/A'}
+                  </div>
+                </td>
+                <td class="p-3.5">
+                  <div class="font-bold text-slate-900">${lv.StudentName}</div>
+                  <div class="text-slate-500">Semester ${normalizeSem(lv.Semester)}</div>
+                </td>
+                <td class="p-3.5 font-mono">
+                  <div>${lv.StartDate}</div>
+                  <div class="text-slate-400">to ${lv.EndDate}</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-sans font-bold">${dayCount} ${dayCount === 1 ? 'Day' : 'Days'}</span>
+                </td>
+                <td class="p-3.5 max-w-xs">
+                  <div class="text-slate-800">${lv.Reason}</div>
+                  ${lv.AttachmentUrl ? `<a href="${lv.AttachmentUrl}" target="_blank" class="inline-block mt-1 text-emerald-700 font-bold underline"><i class="fa-solid fa-paperclip mr-1"></i>View Attachment</a>` : ''}
+                </td>
+                <td class="p-3.5">
+                  <span class="px-2.5 py-1 rounded-full font-extrabold text-[11px] ${badge}">${lv.Status}</span>
+                  ${lv.Remarks ? `<div class="mt-1.5 text-red-700 font-medium">Remarks: "${lv.Remarks}"</div>` : ''}
+                </td>
+                <td class="p-3.5 font-semibold text-slate-700">
+                  ${lv.ActionBy ? `<span class="px-2 py-1 bg-slate-100 rounded-lg border text-slate-800">${lv.ActionBy}</span>` : '-'}
+                </td>
+                <td class="p-3.5 text-right whitespace-nowrap space-x-1.5">
+                  ${actionCellHtml}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
     }
 
     function removeLocalLeaveAttendanceForStudent(lv) {
@@ -2354,6 +3274,7 @@
       alert(`Leave ${lv.LeaveID} for ${lv.StudentName} has been revoked and removed from the attendance register.`);
     }
 
+    // APPROVE OR REJECT LEAVE (ASK FOR REMARKS ONLY WHEN REJECTING)
     async function decideLeaveRequest(leaveId, newStatus) {
       const role = STATE.currentUser ? STATE.currentUser.Role : '';
       if (!hasExecutiveOrFacultyAuthority(role)) {
@@ -2374,7 +3295,7 @@
 
       let remarks = '';
       if (newStatus === 'Rejected') {
-        remarks = prompt(`Enter mandatory remarks / reason for declining ${lv.StudentName}'s leave request (visible to student):`, '');
+        remarks = prompt(`Enter remarks / reason for declining ${lv.StudentName}'s leave request (visible to student):`, '');
         if (remarks === null) return;
         if (!remarks.trim()) {
           alert("A remark is required when declining a leave application.");
@@ -2382,34 +3303,31 @@
         }
         remarks = remarks.trim();
       } else {
+        // Check 2-approved-leaves monthly quota before approving
+        const sMonth = normalizeDateStr(lv.StartDate).slice(0, 7);
+        const eMonth = normalizeDateStr(lv.EndDate || lv.StartDate).slice(0, 7);
+        const sUsed = getApprovedLeavesCountForMonth(lv.StudentID, lv.StudentName, lv.Semester, sMonth, lv.LeaveID);
+        const eUsed = (eMonth !== sMonth)
+          ? getApprovedLeavesCountForMonth(lv.StudentID, lv.StudentName, lv.Semester, eMonth, lv.LeaveID)
+          : sUsed;
+
+        if (sUsed >= 2 || eUsed >= 2) {
+          alert(`Cannot approve: ${lv.StudentName} already has 2 approved leaves in this calendar month.`);
+          return;
+        }
+
         if (!confirm(`Approve leave for ${lv.StudentName} (${lv.StartDate} to ${lv.EndDate} — ${datesList.length} ${datesList.length === 1 ? 'Day' : 'Days'})?\n\nThis will automatically mark ${lv.StudentName} as 'L' (Leave) for these exact dates.`)) {
           return;
         }
       }
 
       const reviewerName = STATE.currentUser ? `${STATE.currentUser.FullName} (${getTodayDateTimeString()})` : 'Admin';
-      lv.Status = newStatus;
-      lv.Remarks = remarks;
-      lv.ActionBy = reviewerName;
-
       const stu = STATE.students.find(s =>
         (lv.StudentID && String(s.StudentID) === String(lv.StudentID)) ||
         (String(s.Name).toLowerCase() === String(lv.StudentName).toLowerCase() && normalizeSem(s.Semester) === normalizeSem(lv.Semester))
       );
 
-      if (newStatus === 'Approved' && stu) {
-        if (!STATE.attendance[stu.StudentID]) STATE.attendance[stu.StudentID] = {};
-        datesList.forEach(d => {
-          STATE.attendance[stu.StudentID][d] = 'L';
-          if (!STATE.dates.includes(d)) STATE.dates.push(d);
-        });
-        STATE.dates.sort();
-      }
-
-      saveLocalState();
-      refreshAllViews();
-
-      await callBackend({
+      const resp = await callBackend({
         action: 'DECIDE_LEAVE',
         leaveId: lv.LeaveID,
         status: newStatus,
@@ -2422,6 +3340,26 @@
         fullLeaveObj: lv
       });
 
+      if (resp && resp.limitExceeded) {
+        alert(resp.error);
+        return;
+      }
+
+      lv.Status = newStatus;
+      lv.Remarks = remarks;
+      lv.ActionBy = reviewerName;
+
+      if (newStatus === 'Approved' && stu) {
+        if (!STATE.attendance[stu.StudentID]) STATE.attendance[stu.StudentID] = {};
+        datesList.forEach(d => {
+          STATE.attendance[stu.StudentID][d] = 'L';
+          if (!STATE.dates.includes(d)) STATE.dates.push(d);
+        });
+        STATE.dates.sort();
+      }
+
+      saveLocalState();
+      refreshAllViews();
       await syncLeavesBackupMirror();
     }
 
@@ -2759,15 +3697,22 @@
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
             <span class="text-slate-400">${f.UploadedAt} • ${f.UploadedBy}</span>
-            <div class="space-x-2">
-              <a href="${f.ViewUrl}" target="_blank" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold rounded-lg">Open</a>
+            <div class="space-x-1.5 flex items-center">
+              <a href="${f.ViewUrl}" target="_blank" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-lg">
+                <i class="fa-solid fa-eye mr-1"></i>View
+              </a>
+              ${f.DownloadUrl ? `
+                <a href="${f.DownloadUrl}" target="_blank" class="px-2.5 py-1 bg-slate-900 text-white hover:bg-slate-800 font-bold rounded-lg">
+                  <i class="fa-solid fa-download mr-1"></i>Download
+                </a>
+              ` : ''}
               ${allowDelete ? `<button onclick="deleteDeptFile('${f.FileID}')" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : ''}
             </div>
           </div>
         </div>
       `;
 
-      const emptyMsg = `<div class="col-span-3 bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-400">No department files uploaded yet. Use the Control Panel to upload PDFs, Excel sheets, or circulars.</div>`;
+      const emptyMsg = `<div class="col-span-3 bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-400">No department files or circulars uploaded yet.</div>`;
       document.getElementById('publicFilesGrid').innerHTML = list.length ? list.map(f => renderCard(f, false)).join('') : emptyMsg;
       document.getElementById('cpFilesList').innerHTML = STATE.files.length ? STATE.files.map(f => renderCard(f, true)).join('') : emptyMsg;
     }
@@ -2791,26 +3736,29 @@
 
     async function promoteSemesterBatch() {
       const fromSem = normalizeSem(document.getElementById('promoFromSem').value);
-      const rawTo = document.getElementById('promoToSem').value;
-      const toSem = rawTo === 'Graduated' ? 'Graduated' : normalizeSem(rawTo);
-      if (!confirm(`Are you sure you want to promote all Semester ${fromSem} students to ${toSem}?`)) return;
+      const toSem = document.getElementById('promoToSem').value === 'Graduated' ? 'Graduated' : normalizeSem(document.getElementById('promoToSem').value);
+      if (!confirm(`Promote ALL students currently in Semester ${fromSem} to ${toSem}?`)) return;
 
       STATE.students.forEach(s => {
         if (normalizeSem(s.Semester) === fromSem) {
-          s.Semester = toSem;
-          if (toSem === 'Graduated') s.Status = 'Alumni';
+          if (toSem === 'Graduated') {
+            s.Semester = 'Graduated';
+            s.Status = 'Alumni';
+          } else {
+            s.Semester = toSem;
+          }
         }
       });
       refreshAllViews();
       await callBackend({ action: 'PROMOTE_SEMESTER', fromSem, toSem });
-      alert(`Batch promoted from ${fromSem} to ${toSem}!`);
+      alert(`Batch promoted from Semester ${fromSem} to ${toSem}!`);
     }
 
     async function syncSeedDataToCloud() {
-      if (!confirm('This will reset the Google Sheet students & attendance back to the clean 75 official BBA students and sync all 11 login accounts. Proceed?')) return;
+      if (!confirm('This will reset and upload the 75 official BBA students and 48 historical dates to your Google Sheet. Continue?')) return;
       const btn = document.getElementById('syncCloudBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing 75 Students & Accounts...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing 75 Students...';
 
       loadFromEmbeddedSeed();
       await callBackend({
@@ -2818,19 +3766,60 @@
         dates: SEED_DATA.dates,
         students: SEED_DATA.students
       });
-
-      for (const u of STATE.users) {
-        await callBackend({ action: 'SAVE_USER', user: u });
-      }
-
       await fetchCloudData();
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-check"></i> Synced! All 75 Students Live';
-      refreshAllViews();
-      alert('All 75 real students, attendance records, and 11 login IDs are cleanly synced to your Google Sheet!');
+      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Reset & Sync 75 Master Students';
+      alert('Success! All 75 students and 48 attendance days have been cleanly synced to Google Sheets.');
     }
 
-    // Start Portal
+    // 10. REQUIREMENT #6: SYSTEM SOURCE CODE VAULT (COPY OR DOWNLOAD BACKEND Code.gs & FRONTEND index.html)
+    function getSystemCodePayload(target) {
+      if (target === 'backend') {
+        return {
+          filename: 'Code.gs',
+          label: 'Google Apps Script Backend (Code.gs)',
+          mime: 'text/plain;charset=utf-8',
+          content: BACKEND_APPS_SCRIPT_SOURCE
+        };
+      }
+      return {
+        filename: 'index.html',
+        label: 'GitHub / Vercel Frontend Portal (index.html)',
+        mime: 'text/html;charset=utf-8',
+        content: '<!DOCTYPE html>\n' + document.documentElement.outerHTML
+      };
+    }
+
+    async function copySystemSourceCode(target) {
+      const item = getSystemCodePayload(target);
+      try {
+        await navigator.clipboard.writeText(item.content);
+        alert(`Copied complete ${item.label} to clipboard!`);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = item.content;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert(`Copied complete ${item.label} to clipboard!`);
+      }
+    }
+
+    function downloadSystemSourceCode(target) {
+      const item = getSystemCodePayload(target);
+      const blob = new Blob([item.content], { type: item.mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // START APP
     initData();
   </script>
 </body>
